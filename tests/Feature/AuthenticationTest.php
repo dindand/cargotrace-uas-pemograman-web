@@ -21,7 +21,7 @@ class AuthenticationTest extends TestCase
         $response = $this->get('/login');
         $response->assertStatus(200);
         $response->assertSee('CargoTrace');
-        $response->assertSee('Select Your Role');
+        $response->assertSee('quick-login');
     }
 
     public function test_valid_user_can_authenticate()

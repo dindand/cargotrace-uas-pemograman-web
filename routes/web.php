@@ -16,12 +16,12 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/quick-login/{role}', [AuthController::class, 'quickLogin'])->name('quick-login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Root URL: Direct entry into platform
+// Root URL
 Route::get('/', function () {
-    if (!\Illuminate\Support\Facades\Auth::check()) {
-        return redirect()->route('quick-login', 'admin');
+    if (\Illuminate\Support\Facades\Auth::check()) {
+        return redirect()->route('dashboard');
     }
-    return redirect()->route('dashboard');
+    return redirect()->route('login');
 });
 
 // Protected Routes (Session Auth)
