@@ -1,0 +1,244 @@
+{
+  "info": {
+    "_postman_id": "cargotrace-api-v1",
+    "name": "CargoTrace REST API Suite",
+    "description": "Comprehensive Postman collection for CargoTrace Global Shipment Visibility & Supply Chain Risk Intelligence Platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "POST Login (Get Sanctum Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@cargotrace.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+          }
+        },
+        {
+          "name": "GET Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/user", "host": ["{{baseUrl}}"], "path": ["user"] }
+          }
+        },
+        {
+          "name": "POST Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Global Freight Logistics LLC\",\n  \"email\": \"contact@globalfreight.com\",\n  \"password\": \"password123\",\n  \"company_name\": \"Global Freight LLC\",\n  \"role\": \"customer\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/register", "host": ["{{baseUrl}}"], "path": ["register"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipments & Tracking",
+      "item": [
+        {
+          "name": "GET Shipments List (with Filters)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shipments?mode=SEA&status=IN_TRANSIT",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments"],
+              "query": [
+                { "key": "mode", "value": "SEA" },
+                { "key": "status", "value": "IN_TRANSIT" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Shipment Detail by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/shipments/1", "host": ["{{baseUrl}}"], "path": ["shipments", "1"] }
+          }
+        },
+        {
+          "name": "POST Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 3,\n  \"carrier_id\": 1,\n  \"origin_location_id\": 1,\n  \"destination_location_id\": 3,\n  \"transport_mode\": \"SEA\",\n  \"cargo_type\": \"Semiconductor Microchips\",\n  \"total_weight_kg\": 12500,\n  \"total_volume_cbm\": 45.2,\n  \"estimated_departure\": \"2026-12-01 10:00:00\",\n  \"expected_arrival\": \"2026-12-15 18:00:00\",\n  \"delay_threshold_hours\": 12\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/shipments", "host": ["{{baseUrl}}"], "path": ["shipments"] }
+          }
+        },
+        {
+          "name": "GET Shipment Tracking Timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/shipments/1/tracking", "host": ["{{baseUrl}}"], "path": ["shipments", "1", "tracking"] }
+          }
+        },
+        {
+          "name": "POST Add Tracking Checkpoint Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"IN_TRANSIT_CHECKPOINT\",\n  \"location_name\": \"Suez Canal Sector 2\",\n  \"latitude\": 29.9737,\n  \"longitude\": 32.5599,\n  \"description\": \"Convoys cleared northbound canal transit without congestion.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/shipments/1/tracking", "host": ["{{baseUrl}}"], "path": ["shipments", "1", "tracking"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exceptions & Disruptions",
+      "item": [
+        {
+          "name": "GET Exceptions for Shipment",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/shipments/1/exceptions", "host": ["{{baseUrl}}"], "path": ["shipments", "1", "exceptions"] }
+          }
+        },
+        {
+          "name": "POST Log Exception Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exception_type\": \"WEATHER_DELAY\",\n  \"severity\": \"HIGH\",\n  \"description\": \"Monsoon cyclone alert slows vessel transit.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/shipments/1/exceptions", "host": ["{{baseUrl}}"], "path": ["shipments", "1", "exceptions"] }
+          }
+        },
+        {
+          "name": "PATCH Resolve Exception",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution_notes\": \"Vessel navigated around weather front and resumed normal 20-knot cruise.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/exceptions/1", "host": ["{{baseUrl}}"], "path": ["exceptions", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Risk Intelligence & Public APIs",
+      "item": [
+        {
+          "name": "GET Countries Econometric Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/countries", "host": ["{{baseUrl}}"], "path": ["countries"] }
+          }
+        },
+        {
+          "name": "GET Computed Risk Score for Country",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/risk?country=DE",
+              "host": ["{{baseUrl}}"],
+              "path": ["risk"],
+              "query": [{ "key": "country", "value": "DE" }]
+            }
+          }
+        },
+        {
+          "name": "GET World Port Index Dataset",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/ports", "host": ["{{baseUrl}}"], "path": ["ports"] }
+          }
+        },
+        {
+          "name": "GET GNews Logistics & Maritime Headlines",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/news", "host": ["{{baseUrl}}"], "path": ["news"] }
+          }
+        },
+        {
+          "name": "GET Live FX Currency Rates",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/currency", "host": ["{{baseUrl}}"], "path": ["currency"] }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<?php
+
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IntelligenceController;
+use App\Http\Controllers\PortController;
+use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\SimulatorController;
+use Illuminate\Support\Facades\Route;
+
+// Authentication Routes
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/quick-login/{role}', [AuthController::class, 'quickLogin'])->name('quick-login');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Protected Routes (Session Auth)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/', fn() => redirect()->route('dashboard'));
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Shipments Lifecycle
+    Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+    Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
+    Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
+    Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show');
+    Route::post('/shipments/{shipment}/transition', [ShipmentController::class, 'transition'])->name('shipments.transition');
+    Route::post('/shipments/{shipment}/events', [ShipmentController::class, 'addEvent'])->name('shipments.events.store');
+    Route::post('/shipments/{shipment}/exceptions', [ShipmentController::class, 'addException'])->name('shipments.exceptions.store');
+    Route::post('/exceptions/{exception}/resolve', [ShipmentController::class, 'resolveException'])->name('shipments.exceptions.resolve');
+
+    // Risk Intelligence & News Sentiment
+    Route::get('/intelligence/risk', [IntelligenceController::class, 'risk'])->name('intelligence.risk');
+    Route::get('/intelligence/news', [IntelligenceController::class, 'news'])->name('intelligence.news');
+    Route::post('/intelligence/sentiment/test', [IntelligenceController::class, 'testSentiment'])->name('intelligence.sentiment.test');
+
+    // World Ports Explorer
+    Route::get('/ports', [PortController::class, 'index'])->name('ports.index');
+
+    // Simulation Suite (QA & Oral Exam Demo)
+    Route::get('/simulator', [SimulatorController::class, 'index'])->name('simulator.index');
+    Route::post('/simulator/delay', [SimulatorController::class, 'triggerDelay'])->name('simulator.delay');
+    Route::post('/simulator/waypoint', [SimulatorController::class, 'advanceWaypoint'])->name('simulator.waypoint');
+    Route::post('/simulator/threshold', [SimulatorController::class, 'updateThreshold'])->name('simulator.threshold');
+
+    // Administrator Audit Trails
+    Route::get('/admin/audit', [AuditController::class, 'index'])->name('admin.audit')->middleware('role:admin');
+});
