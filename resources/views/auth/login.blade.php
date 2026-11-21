@@ -177,55 +177,58 @@
                 
                 <div class="grid grid-cols-3 gap-2.5" id="role-buttons">
                     <!-- Admin Card -->
-                    <button type="button" onclick="selectRole('admin')" id="role-btn-admin"
-                        class="role-card relative p-3 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-cyan-400/50 transition-all text-left flex flex-col justify-between group">
+                    <a href="{{ route('quick-login', 'admin') }}" id="role-btn-admin"
+                        class="role-card relative p-3 rounded-xl border border-cyan-400/80 bg-cyan-500/15 hover:border-cyan-400 hover:bg-cyan-500/25 transition-all text-left flex flex-col justify-between group shadow-lg shadow-cyan-950/40">
                         <div class="flex items-center justify-between mb-2">
-                            <div class="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
+                            <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400">
                                 <i data-lucide="shield-alert" class="w-4 h-4"></i>
                             </div>
-                            <div class="role-indicator w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center">
-                                <div class="role-dot w-2 h-2 rounded-full bg-transparent"></div>
-                            </div>
+                            <span class="text-[9px] font-bold text-cyan-400 bg-cyan-400/10 px-1.5 py-0.5 rounded border border-cyan-400/20">1-Klik</span>
                         </div>
                         <div>
-                            <div class="text-xs font-bold text-white tracking-wide">ADMIN</div>
-                            <div class="text-[10px] text-slate-400 leading-tight mt-0.5 line-clamp-2">Manage users, carriers, and config.</div>
+                            <div class="text-xs font-bold text-white tracking-wide flex items-center gap-1">
+                                <span>ADMIN</span>
+                                <i data-lucide="arrow-right" class="w-3 h-3 text-cyan-400 group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                            <div class="text-[10px] text-slate-300 leading-tight mt-0.5 line-clamp-2">Manage users, carriers, and config.</div>
                         </div>
-                    </button>
+                    </a>
 
                     <!-- Staff Card -->
-                    <button type="button" onclick="selectRole('staff')" id="role-btn-staff"
-                        class="role-card relative p-3 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-cyan-400/50 transition-all text-left flex flex-col justify-between group">
+                    <a href="{{ route('quick-login', 'staff') }}" id="role-btn-staff"
+                        class="role-card relative p-3 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-cyan-400 hover:bg-cyan-500/15 transition-all text-left flex flex-col justify-between group">
                         <div class="flex items-center justify-between mb-2">
                             <div class="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
                                 <i data-lucide="ship" class="w-4 h-4"></i>
                             </div>
-                            <div class="role-indicator w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center">
-                                <div class="role-dot w-2 h-2 rounded-full bg-transparent"></div>
-                            </div>
+                            <span class="text-[9px] font-bold text-slate-400 group-hover:text-cyan-400 transition-colors">1-Klik</span>
                         </div>
                         <div>
-                            <div class="text-xs font-bold text-white tracking-wide">STAFF</div>
-                            <div class="text-[10px] text-slate-400 leading-tight mt-0.5 line-clamp-2">Create & update shipments, exceptions.</div>
+                            <div class="text-xs font-bold text-white tracking-wide flex items-center gap-1">
+                                <span>STAFF</span>
+                                <i data-lucide="arrow-right" class="w-3 h-3 text-cyan-400 group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                            <div class="text-[10px] text-slate-400 group-hover:text-slate-300 leading-tight mt-0.5 line-clamp-2">Create & update shipments, exceptions.</div>
                         </div>
-                    </button>
+                    </a>
 
                     <!-- Customer Card -->
-                    <button type="button" onclick="selectRole('customer')" id="role-btn-customer"
-                        class="role-card relative p-3 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-cyan-400/50 transition-all text-left flex flex-col justify-between group">
+                    <a href="{{ route('quick-login', 'customer') }}" id="role-btn-customer"
+                        class="role-card relative p-3 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-cyan-400 hover:bg-cyan-500/15 transition-all text-left flex flex-col justify-between group">
                         <div class="flex items-center justify-between mb-2">
                             <div class="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
                                 <i data-lucide="user-check" class="w-4 h-4"></i>
                             </div>
-                            <div class="role-indicator w-4 h-4 rounded-full border border-slate-600 flex items-center justify-center">
-                                <div class="role-dot w-2 h-2 rounded-full bg-transparent"></div>
-                            </div>
+                            <span class="text-[9px] font-bold text-slate-400 group-hover:text-cyan-400 transition-colors">1-Klik</span>
                         </div>
                         <div>
-                            <div class="text-xs font-bold text-white tracking-wide">CUSTOMER</div>
-                            <div class="text-[10px] text-slate-400 leading-tight mt-0.5 line-clamp-2">View shipments, ETA & live map.</div>
+                            <div class="text-xs font-bold text-white tracking-wide flex items-center gap-1">
+                                <span>CUSTOMER</span>
+                                <i data-lucide="arrow-right" class="w-3 h-3 text-cyan-400 group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                            <div class="text-[10px] text-slate-400 group-hover:text-slate-300 leading-tight mt-0.5 line-clamp-2">View shipments, ETA & live map.</div>
                         </div>
-                    </button>
+                    </a>
                 </div>
             </div>
 

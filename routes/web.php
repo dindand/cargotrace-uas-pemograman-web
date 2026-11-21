@@ -16,9 +16,16 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/quick-login/{role}', [AuthController::class, 'quickLogin'])->name('quick-login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Root URL: Direct entry into platform
+Route::get('/', function () {
+    if (!\Illuminate\Support\Facades\Auth::check()) {
+        return redirect()->route('quick-login', 'admin');
+    }
+    return redirect()->route('dashboard');
+});
+
 // Protected Routes (Session Auth)
 Route::middleware(['auth'])->group(function () {
-    Route::get('/', fn() => redirect()->route('dashboard'));
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Shipments Lifecycle
