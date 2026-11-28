@@ -34,8 +34,8 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Leaflet CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -72,6 +72,15 @@
         /* Custom Leaflet Dark Tiles Filter */
         .leaflet-container {
             background-color: #07101e !important;
+        }
+        .dark-osm-tiles .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(195deg) brightness(88%) contrast(95%) saturate(130%);
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: #07101e !important;
+            color: #f1f5f9 !important;
+            border: 1px solid rgba(0, 216, 246, 0.35);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
         }
     </style>
     @stack('styles')
@@ -142,11 +151,19 @@
             </div>
         </div>
 
-        <!-- Right: Role Badge & User Profile -->
+        <!-- Right: Quick Role Switcher & User Profile -->
         <div class="flex items-center gap-3">
             @auth
+                <!-- Quick Role Switcher for Easy Understanding & Demo -->
+                <div class="hidden xl:flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-xl p-1 text-[10px] font-bold">
+                    <span class="text-slate-400 px-1.5">View as:</span>
+                    <a href="{{ route('quick-login', 'admin') }}" class="px-2 py-1 rounded-lg transition-all {{ Auth::user()->role === 'admin' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'text-slate-400 hover:text-white' }}">ADMIN</a>
+                    <a href="{{ route('quick-login', 'staff') }}" class="px-2 py-1 rounded-lg transition-all {{ Auth::user()->role === 'staff' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white' }}">STAFF</a>
+                    <a href="{{ route('quick-login', 'customer') }}" class="px-2 py-1 rounded-lg transition-all {{ Auth::user()->role === 'customer' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-slate-400 hover:text-white' }}">CUSTOMER</a>
+                </div>
+
                 <!-- Role Tag -->
-                <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border {{ 
+                <span class="xl:hidden px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border {{ 
                     Auth::user()->role === 'admin' ? 'bg-rose-500/10 text-rose-300 border-rose-500/30' :
                     (Auth::user()->role === 'staff' ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30' : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30')
                 }}">
@@ -217,17 +234,25 @@
                     </nav>
                 </div>
 
-                <!-- Interactive Testing Tools -->
+                <!-- Interactive Testing Tools & Guide -->
                 <div>
                     <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-2">
-                        Demonstration & QA
+                        Guide & Administration
                     </div>
                     <nav class="space-y-1">
-                        <!-- Simulation Controller -->
-                        <a href="{{ route('simulator.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('simulator.*') ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30' : 'text-slate-300 hover:text-amber-300 hover:bg-slate-800/60' }}">
-                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-                            <span>Demo Simulator</span>
+                        <!-- Panduan 3 Role -->
+                        <a href="{{ route('guide') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('guide') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i data-lucide="book-open" class="w-4 h-4 text-cyan-400"></i>
+                            <span>Panduan 3 Role</span>
                         </a>
+
+                        @if(Auth::user()->isStaff())
+                            <!-- Simulation Controller -->
+                            <a href="{{ route('simulator.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('simulator.*') ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30' : 'text-slate-300 hover:text-amber-300 hover:bg-slate-800/60' }}">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                                <span>Demo Simulator</span>
+                            </a>
+                        @endif
 
                         @if(Auth::user()->isAdmin())
                             <!-- Audit Logs -->

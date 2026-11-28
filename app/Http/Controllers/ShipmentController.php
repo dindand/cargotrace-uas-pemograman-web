@@ -90,6 +90,8 @@ class ShipmentController extends Controller
             'origin_location_id'      => 'required|exists:locations,id|different:destination_location_id',
             'destination_location_id' => 'required|exists:locations,id',
             'transport_mode'          => 'required|in:SEA,AIR,LAND',
+            'trade_type'              => 'required|in:IMPORT,EXPORT,DOMESTIC',
+            'is_simulation'           => 'required|boolean',
             'cargo_type'              => 'required|string|max:255',
             'total_weight_kg'         => 'required|numeric|min:0.1',
             'total_volume_cbm'        => 'required|numeric|min:0.1',

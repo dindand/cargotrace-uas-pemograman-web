@@ -16,6 +16,7 @@ class Shipment extends Model
         'origin_location_id',
         'destination_location_id',
         'transport_mode',
+        'trade_type',
         'cargo_type',
         'total_weight_kg',
         'total_volume_cbm',

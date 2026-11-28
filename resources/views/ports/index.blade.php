@@ -42,7 +42,7 @@
             <span class="text-[11px] text-slate-400 mono-font">{{ $ports->count() }} Verified Terminals</span>
         </div>
 
-        <div class="w-full h-80 rounded-2xl overflow-hidden border border-cyan-500/20" id="portsMap"></div>
+        <div class="w-full rounded-2xl overflow-hidden border border-cyan-500/20 dark-osm-tiles" id="portsMap" style="height: 360px; width: 100%;"></div>
     </div>
 
     <!-- PORTS DATA TABLE -->
@@ -115,13 +115,21 @@
     const portMarkers = @json($portMarkers);
 
     const pMap = L.map('portsMap', {
-        attributionControl: false
+        attributionControl: true,
+        minZoom: 2,
+        maxBounds: [[-85, -180], [85, 180]],
+        maxBoundsViscosity: 1.0,
+        worldCopyJump: false
     }).setView([20.0, 30.0], 2);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
-        subdomains: 'abcd',
+        noWrap: true,
+        bounds: [[-85, -180], [85, 180]],
+        attribution: '&copy; OpenStreetMap contributors'
     }).addTo(pMap);
+
+    setTimeout(() => pMap.invalidateSize(), 300);
 
     portMarkers.forEach(p => {
         const marker = L.circleMarker([p.lat, p.lng], {

@@ -75,6 +75,7 @@ class DashboardController extends Controller
                 'id'              => $s->id,
                 'number'          => $s->shipment_number,
                 'mode'            => $s->transport_mode,
+                'trade_type'      => $s->trade_type ?? 'EXPORT',
                 'status'          => $s->current_status,
                 'cargo'           => $s->cargo_type,
                 'is_delayed'      => $s->is_delayed,

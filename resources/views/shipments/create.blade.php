@@ -57,14 +57,33 @@
                 </div>
             </div>
 
-            <!-- Section 2: Routing -->
+            <!-- Section 2: Trade Type, Source Type & Routing -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Jenis Perdagangan (Ekspor / Impor) *</label>
+                    <select name="trade_type" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <option value="EXPORT" {{ old('trade_type', 'EXPORT') == 'EXPORT' ? 'selected' : '' }}>📤 EKSPOR (Kirim ke Luar Negeri)</option>
+                        <option value="IMPORT" {{ old('trade_type') == 'IMPORT' ? 'selected' : '' }}>📥 IMPOR (Masuk dari Luar Negeri)</option>
+                        <option value="DOMESTIC" {{ old('trade_type') == 'DOMESTIC' ? 'selected' : '' }}>🏠 DOMESTIK (Dalam Negeri)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe Data Peta (Asli vs Buatan) *</label>
+                    <select name="is_simulation" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <option value="1" {{ old('is_simulation', '1') == '1' ? 'selected' : '' }}>🔴 Data Buatan / Dummy (Ikon Merah di Peta)</option>
+                        <option value="0" {{ old('is_simulation') == '0' ? 'selected' : '' }}>🔵 Pemantauan Asli Sistem (Ikon Biru di Peta)</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1.5">Transport Mode *</label>
                     <select name="transport_mode" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
-                        <option value="SEA" {{ old('transport_mode') == 'SEA' ? 'selected' : '' }}>🚢 Ocean Freight</option>
-                        <option value="AIR" {{ old('transport_mode') == 'AIR' ? 'selected' : '' }}>✈️ Air Cargo</option>
-                        <option value="LAND" {{ old('transport_mode') == 'LAND' ? 'selected' : '' }}>🚚 Land Trucking</option>
+                        <option value="SEA" {{ old('transport_mode') == 'SEA' ? 'selected' : '' }}>🚢 Kapal Laut (Ocean)</option>
+                        <option value="AIR" {{ old('transport_mode') == 'AIR' ? 'selected' : '' }}>✈️ Pesawat Udara (Air)</option>
+                        <option value="LAND" {{ old('transport_mode') == 'LAND' ? 'selected' : '' }}>🚚 Truk Darat (Land)</option>
                     </select>
                 </div>
 
@@ -94,8 +113,8 @@
             <!-- Section 3: Cargo Details -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-1">
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Cargo Description *</label>
-                    <input type="text" name="cargo_type" required value="{{ old('cargo_type', 'Consumer Electronics & Hardware') }}" placeholder="e.g. Semiconductor Chips"
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Komoditas / Barang Ekspor-Impor *</label>
+                    <input type="text" name="cargo_type" required value="{{ old('cargo_type') }}" placeholder="Contoh: Kopi Arabika, Tekstil, Elektronik, dll."
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
                 </div>
                 <div>

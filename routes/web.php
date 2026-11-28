@@ -27,6 +27,7 @@ Route::get('/', function () {
 // Protected Routes (Session Auth)
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/guide', fn() => view('guide'))->name('guide');
 
     // Shipments Lifecycle
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');

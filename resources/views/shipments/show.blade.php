@@ -147,7 +147,7 @@
                     </span>
                 </div>
 
-                <div class="w-full h-80 rounded-2xl overflow-hidden border border-cyan-500/20" id="singleShipmentMap"></div>
+                <div class="w-full rounded-2xl overflow-hidden border border-cyan-500/20 dark-osm-tiles" id="singleShipmentMap" style="height: 340px; width: 100%;"></div>
             </div>
 
             <!-- Historical Tracking Timeline (Slide 7) -->
@@ -427,13 +427,21 @@
     const currLng = {{ (float) ($shipment->current_longitude ?? $shipment->origin->longitude) }};
 
     const sMap = L.map('singleShipmentMap', {
-        attributionControl: false
+        attributionControl: true,
+        minZoom: 2,
+        maxBounds: [[-85, -180], [85, 180]],
+        maxBoundsViscosity: 1.0,
+        worldCopyJump: false
     }).setView([currLat, currLng], 4);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
-        subdomains: 'abcd',
+        noWrap: true,
+        bounds: [[-85, -180], [85, 180]],
+        attribution: '&copy; OpenStreetMap contributors'
     }).addTo(sMap);
+
+    setTimeout(() => sMap.invalidateSize(), 300);
 
     // Origin Marker
     L.circleMarker([originLat, originLng], {
