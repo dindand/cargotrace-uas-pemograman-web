@@ -5,68 +5,56 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- ROLE CONTEXT BANNER (MAKES 3 ROLES IMMEDIATELY CLEAR) -->
-    <div class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border {{ 
-        Auth::user()->role === 'admin' ? 'border-rose-500/30 bg-rose-950/10' :
-        (Auth::user()->role === 'staff' ? 'border-cyan-500/30 bg-cyan-950/10' : 'border-emerald-500/30 bg-emerald-950/10')
-    }}">
-        <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 {{ 
-                Auth::user()->role === 'admin' ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' :
-                (Auth::user()->role === 'staff' ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30')
-            }}">
-                <i data-lucide="{{ Auth::user()->role === 'admin' ? 'shield-alert' : (Auth::user()->role === 'staff' ? 'ship' : 'user-check') }}" class="w-5 h-5"></i>
-            </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="text-sm font-bold text-white">
-                        @if(Auth::user()->role === 'admin')
-                            Mode Administrator — Kontrol Penuh Sistem
-                        @elseif(Auth::user()->role === 'staff')
-                            Mode Logistics Staff — Operasional Pengiriman
-                        @else
-                            Mode Customer — Portal Pelacakan Klien ({{ Auth::user()->company_name ?? Auth::user()->name }})
-                        @endif
-                    </span>
-                </div>
-                <p class="text-xs text-slate-300 mt-0.5">
-                    @if(Auth::user()->role === 'admin')
-                        Anda melihat seluruh shipment global, mengelola master data & pengguna, serta dapat memeriksa Audit Log keamanan.
-                    @elseif(Auth::user()->role === 'staff')
-                        Tugas Anda: Daftarkan shipment baru, perbarui status perjalanan, input koordinat kapal, dan tangani kendala (exceptions).
+    <!-- CLEAN PAGE HEADER & QUICK ACTIONS -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-tight">
+                    @if(Auth::user()->isCustomer())
+                        Portal Pelacakan Pengiriman Anda
                     @else
-                        Anda hanya melihat pengiriman milik perusahaan Anda. Pantau posisi live di peta, estimasi tiba (ETA), dan notifikasi kendala.
+                        Global Fleet & Trade Command
                     @endif
-                </p>
+                </h1>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    {{ Auth::user()->role === 'admin' ? 'Administrator' : (Auth::user()->role === 'staff' ? 'Logistics Staff' : 'Customer') }}
+                </span>
             </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+                @if(Auth::user()->isCustomer())
+                    Pantau posisi kapal/pesawat/truk, estimasi tiba (ETA), dan riwayat kiriman perusahaan Anda secara real-time.
+                @else
+                    Pemantauan ekspor–impor real-time lintas jalur laut, udara, dan darat dengan data API cuaca & kurs aktif.
+                @endif
+            </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs flex-shrink-0">
-            <a href="{{ route('guide') }}" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold flex items-center gap-1.5">
-                <i data-lucide="book-open" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <a href="{{ route('guide') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-600"></i>
                 <span>Panduan 3 Role</span>
             </a>
             @if(Auth::user()->isStaff())
-                <a href="{{ route('shipments.create') }}" class="px-3 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold flex items-center gap-1.5">
+                <a href="{{ route('shipments.create') }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1.5 shadow-sm">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>Buat Shipment</span>
                 </a>
-                <a href="{{ route('simulator.index') }}" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-200 font-semibold flex items-center gap-1.5">
+                <a href="{{ route('simulator.index') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-amber-700 font-semibold flex items-center gap-1.5 shadow-xs">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                     <span>Simulator</span>
                 </a>
             @endif
             @if(Auth::user()->isAdmin())
-                <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 font-semibold flex items-center gap-1.5">
-                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Kelola User</span>
                 </a>
-                <a href="{{ route('admin.master') }}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 font-semibold flex items-center gap-1.5">
-                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                <a href="{{ route('admin.master') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+                    <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Carrier & Lokasi</span>
                 </a>
-                <a href="{{ route('admin.audit') }}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 font-semibold flex items-center gap-1.5">
-                    <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                <a href="{{ route('admin.audit') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+                    <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Audit Log</span>
                 </a>
             @endif
@@ -169,20 +157,24 @@
             <div class="flex flex-col items-start lg:items-end gap-2">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <button type="button" onclick="setModeFilter('ALL')" id="filter-btn-ALL"
-                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-cyan-400/40 bg-cyan-500/20 text-cyan-300 font-semibold">
-                        Semua Jalur ({{ $shipments->count() }})
+                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-800 font-semibold inline-flex items-center gap-1.5">
+                        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                        <span>Semua Jalur ({{ $shipments->count() }})</span>
                     </button>
                     <button type="button" onclick="setModeFilter('SEA')" id="filter-btn-SEA"
-                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:text-white">
-                        🚢 Kapal Laut ({{ $shipments->where('transport_mode', 'SEA')->count() }})
+                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:text-white inline-flex items-center gap-1.5">
+                        <i data-lucide="ship" class="w-3.5 h-3.5"></i>
+                        <span>Kapal Laut ({{ $shipments->where('transport_mode', 'SEA')->count() }})</span>
                     </button>
                     <button type="button" onclick="setModeFilter('AIR')" id="filter-btn-AIR"
-                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:text-white">
-                        ✈️ Pesawat ({{ $shipments->where('transport_mode', 'AIR')->count() }})
+                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:text-white inline-flex items-center gap-1.5">
+                        <i data-lucide="plane" class="w-3.5 h-3.5"></i>
+                        <span>Pesawat ({{ $shipments->where('transport_mode', 'AIR')->count() }})</span>
                     </button>
                     <button type="button" onclick="setModeFilter('LAND')" id="filter-btn-LAND"
-                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:text-white">
-                        🚚 Darat ({{ $shipments->where('transport_mode', 'LAND')->count() }})
+                        class="map-filter-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:text-white inline-flex items-center gap-1.5">
+                        <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                        <span>Darat ({{ $shipments->where('transport_mode', 'LAND')->count() }})</span>
                     </button>
                 </div>
 
@@ -221,40 +213,42 @@
         <div class="relative w-full rounded-2xl overflow-hidden border border-emerald-200" style="height: 520px;">
             <div id="fleetMap" style="height: 520px; width: 100%; z-index: 1;"></div>
 
-            <!-- Map Theme Toggle -->
-            <div class="absolute top-3 right-3 z-[1000] flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-emerald-200 p-1 rounded-xl text-[10px] font-bold shadow-sm">
-                <button type="button" onclick="setMapTheme('light')" id="theme-light-btn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white">Peta Terang</button>
-                <button type="button" onclick="setMapTheme('dark')" id="theme-dark-btn" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Mode Gelap</button>
+            <!-- 4 Map Layer Type Switcher -->
+            <div class="absolute top-3 right-3 z-[1000] flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur-md border border-emerald-200 p-1 rounded-xl text-[10px] font-bold shadow-md">
+                <button type="button" onclick="setMapTheme('light')" id="theme-light-btn" class="map-theme-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white">Peta Bersih</button>
+                <button type="button" onclick="setMapTheme('standard')" id="theme-standard-btn" class="map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Standar OSM</button>
+                <button type="button" onclick="setMapTheme('satellite')" id="theme-satellite-btn" class="map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Satelit</button>
+                <button type="button" onclick="setMapTheme('dark')" id="theme-dark-btn" class="map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Mode Gelap</button>
             </div>
 
-            <!-- Legend Overlay -->
-            <div class="absolute bottom-4 right-4 z-[1000] bg-slate-900/90 backdrop-blur-md border border-cyan-500/30 px-3.5 py-2.5 rounded-xl text-[11px] text-slate-300 space-y-1.5 shadow-xl">
-                <div class="font-bold text-white text-[10px] uppercase tracking-wider mb-1">Radar Legend</div>
+            <!-- Legend Overlay (Bottom-Left so it never overlaps Chatbot button) -->
+            <div class="absolute bottom-4 left-4 z-[1000] bg-white/95 backdrop-blur-md border border-emerald-200 px-3.5 py-2.5 rounded-xl text-[11px] text-slate-700 space-y-1.5 shadow-lg">
+                <div class="font-bold text-emerald-950 text-[10px] uppercase tracking-wider mb-1">Legenda Peta</div>
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-blue-500 border border-blue-300"></span>
-                    <span class="text-blue-200 font-semibold">Pemantauan Asli Sistem</span>
+                    <span class="w-3 h-3 rounded-full bg-blue-600 border border-white shadow-xs"></span>
+                    <span class="text-blue-700 font-semibold">Pemantauan Asli Sistem</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-rose-500 border border-rose-300"></span>
-                    <span class="text-rose-200 font-semibold">Data Buatan / Dummy</span>
+                    <span class="w-3 h-3 rounded-full bg-red-600 border border-white shadow-xs"></span>
+                    <span class="text-red-700 font-semibold">Data Buatan / Dummy</span>
                 </div>
-                <div class="pt-1 border-t border-slate-800 space-y-1 text-[10px] text-slate-300">
+                <div class="pt-1 border-t border-emerald-100 space-y-1 text-[10px] text-slate-600">
                     <div class="flex items-center justify-between gap-3">
-                        <span>🚢 Kapal Laut</span>
+                        <span class="inline-flex items-center gap-1"><i data-lucide="ship" class="w-3 h-3 text-emerald-700"></i> Kapal Laut</span>
                         <span class="text-slate-400">Garis Solid</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span>✈️ Pesawat</span>
+                        <span class="inline-flex items-center gap-1"><i data-lucide="plane" class="w-3 h-3 text-emerald-700"></i> Pesawat</span>
                         <span class="text-slate-400">Garis Titik</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span>🚚 Darat</span>
+                        <span class="inline-flex items-center gap-1"><i data-lucide="truck" class="w-3 h-3 text-emerald-700"></i> Darat</span>
                         <span class="text-slate-400">Garis Putus</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 pt-1 border-t border-slate-800">
+                <div class="flex items-center gap-2 pt-1 border-t border-emerald-100">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span class="text-amber-300">Terlambat / Delay</span>
+                    <span class="text-amber-700 font-semibold">Terlambat / Delay</span>
                 </div>
             </div>
         </div>
@@ -438,28 +432,49 @@
         worldCopyJump: false
     }).setView([15.0, 65.0], 2);
 
-    // OpenStreetMap Tile Layer (Reliable & compliant with Slide 9 attribution)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        noWrap: true,
-        bounds: [[-85, -180], [85, 180]],
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    // 4 Reliable Map Tile Providers (Verified 200 OK, zero CartoDB block)
+    const tileLayers = {
+        light: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 16,
+            noWrap: true,
+            bounds: [[-85, -180], [85, 180]],
+            attribution: 'Tiles &copy; Esri'
+        }),
+        standard: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            noWrap: true,
+            bounds: [[-85, -180], [85, 180]],
+            attribution: '&copy; OpenStreetMap contributors'
+        }),
+        satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 18,
+            noWrap: true,
+            bounds: [[-85, -180], [85, 180]],
+            attribution: 'Tiles &copy; Esri'
+        }),
+        dark: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 16,
+            noWrap: true,
+            bounds: [[-85, -180], [85, 180]],
+            attribution: 'Tiles &copy; Esri'
+        })
+    };
+
+    let activeTileLayer = tileLayers.light.addTo(map);
 
     setTimeout(() => map.invalidateSize(), 300);
 
     function setMapTheme(theme) {
-        const el = document.getElementById('fleetMap');
-        const darkBtn = document.getElementById('theme-dark-btn');
-        const lightBtn = document.getElementById('theme-light-btn');
-        if (theme === 'dark') {
-            el.classList.add('dark-osm-tiles');
-            darkBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
-            lightBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800';
-        } else {
-            el.classList.remove('dark-osm-tiles');
-            lightBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
-            darkBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800';
+        if (activeTileLayer) map.removeLayer(activeTileLayer);
+        activeTileLayer = tileLayers[theme] || tileLayers.light;
+        activeTileLayer.addTo(map);
+
+        document.querySelectorAll('.map-theme-btn').forEach(btn => {
+            btn.className = 'map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800';
+        });
+        const activeBtn = document.getElementById(`theme-${theme}-btn`);
+        if (activeBtn) {
+            activeBtn.className = 'map-theme-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
         }
     }
 
@@ -548,20 +563,19 @@
 
     function createCustomIcon(point) {
         const isCustom = Boolean(point.is_simulation);
-        const emoji = point.mode === 'SEA' ? '🚢' : (point.mode === 'AIR' ? '✈️' : '🚚');
+        const svgIcon = window.CargoTraceRouting.getModeSvg(point.mode, 17);
 
         // Merah untuk data buatan/dummy, Biru untuk pemantauan asli sistem
-        const colorClass = isCustom
-            ? 'text-rose-200 bg-rose-950/90 border-rose-500 shadow-rose-500/40'
-            : 'text-sky-200 bg-blue-950/90 border-sky-400 shadow-sky-500/40';
+        const bgHex = isCustom ? '#dc2626' : '#2563eb';
+        const shadowColor = isCustom ? 'rgba(220,38,38,0.45)' : 'rgba(37,99,235,0.45)';
 
         const delayBadge = point.is_delayed
-            ? '<span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-amber-400 text-slate-950 text-[8px] font-black rounded-full flex items-center justify-center animate-pulse">!</span>'
+            ? '<span style="position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:#f59e0b;color:#0f172a;font-size:9px;font-weight:900;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;">!</span>'
             : '';
 
         const iconHtml = `
-            <div class="w-9 h-9 rounded-full ${colorClass} border-2 flex items-center justify-center shadow-lg relative">
-                <span class="text-base leading-none">${emoji}</span>
+            <div style="width:36px;height:36px;border-radius:9999px;background:${bgHex};color:#ffffff;border:2.5px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px ${shadowColor};position:relative;">
+                ${svgIcon}
                 ${delayBadge}
             </div>`;
 

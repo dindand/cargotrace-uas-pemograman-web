@@ -477,12 +477,12 @@
         }).addTo(sMap);
     });
 
-    // Current Vehicle Marker
+    // Current Vehicle Marker (Professional Vector SVG Icon)
     const vehicleIcon = L.divIcon({
         html: `
-            <div class="w-10 h-10 rounded-full {{ $shipment->is_delayed ? 'bg-rose-950 border-rose-500' : 'bg-cyan-950 border-cyan-400' }} border-2 flex items-center justify-center shadow-xl shadow-black relative text-lg">
-                <span>{{ $shipment->transport_mode === 'SEA' ? '🚢' : ($shipment->transport_mode === 'AIR' ? '✈️' : '🚚') }}</span>
-                {{ $shipment->is_delayed ? '<span class="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 rounded-full animate-ping"></span>' : '' }}
+            <div style="width:40px;height:40px;border-radius:9999px;background:{{ $shipment->is_simulation ? '#dc2626' : '#2563eb' }};color:#ffffff;border:2.5px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,0.35);position:relative;">
+                ${window.CargoTraceRouting.getModeSvg('{{ $shipment->transport_mode }}', 19)}
+                {{ $shipment->is_delayed ? '<span style="position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:#f59e0b;color:#0f172a;font-size:9px;font-weight:900;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;">!</span>' : '' }}
             </div>
         `,
         className: 'custom-single-marker',

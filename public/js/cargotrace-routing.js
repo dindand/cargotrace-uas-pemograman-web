@@ -9,6 +9,8 @@ window.CargoTraceRouting = (function () {
     const SEA_NODES = {
         java_sea:        [-5.6, 107.4],
         sunda:           [-6.1, 105.7],
+        south_java:      [-8.8, 112.0],
+        lombok_south:    [-9.5, 116.5],
         karimata:        [-1.8, 108.6],
         malacca_s:       [1.2, 103.6],
         malacca_n:       [5.6, 98.4],
@@ -16,11 +18,13 @@ window.CargoTraceRouting = (function () {
         sri_lanka:       [5.2, 80.4],
         arabian_e:       [10.5, 68.5],
         arabian_w:       [13.5, 53.0],
+        oman_sea:        [21.5, 60.5],
         hormuz:          [26.2, 56.5],
         aden:            [12.2, 45.0],
         bab_el_mandeb:   [12.7, 43.3],
         red_sea_c:       [20.2, 38.6],
         suez:            [29.9, 32.55],
+        port_said:       [31.5, 32.3],
         med_e:           [33.4, 29.0],
         med_c:           [35.8, 17.5],
         med_w:           [37.4, 4.5],
@@ -30,6 +34,7 @@ window.CargoTraceRouting = (function () {
         english_channel: [49.8, -3.5],
         dover:           [51.1, 1.5],
         north_sea:       [52.4, 3.6],
+        north_sea_east:  [54.2, 7.6],
         scs_s:           [4.2, 107.5],
         scs_c:           [13.8, 113.8],
         luzon:           [20.6, 120.6],
@@ -40,7 +45,9 @@ window.CargoTraceRouting = (function () {
         pacific_e:       [32.5, -146.0],
         cal_coast:       [33.5, -119.0],
         timor_sea:       [-11.5, 125.0],
-        coral_sea:       [-18.0, 154.0],
+        arafura:         [-9.5, 134.0],
+        torres:          [-10.5, 142.3],
+        coral_sea:       [-16.5, 150.0],
         tasman_sea:      [-33.6, 152.5],
         cape_hope:       [-35.0, 20.0],
         atlantic_s:      [-10.0, -15.0],
@@ -48,23 +55,26 @@ window.CargoTraceRouting = (function () {
     };
 
     const SEA_EDGES = [
-        ['java_sea', 'sunda'], ['java_sea', 'karimata'], ['java_sea', 'timor_sea'],
-        ['sunda', 'malacca_n'], ['sunda', 'sri_lanka'], ['sunda', 'timor_sea'],
+        ['java_sea', 'sunda'], ['java_sea', 'karimata'],
+        ['sunda', 'malacca_n'], ['sunda', 'sri_lanka'], ['sunda', 'south_java'],
+        ['south_java', 'lombok_south'], ['lombok_south', 'timor_sea'],
         ['karimata', 'malacca_s'], ['karimata', 'scs_s'],
         ['malacca_s', 'malacca_n'], ['malacca_s', 'scs_s'],
         ['malacca_n', 'andaman'], ['andaman', 'sri_lanka'],
-        ['sri_lanka', 'arabian_e'], ['sri_lanka', 'timor_sea'],
-        ['arabian_e', 'arabian_w'], ['arabian_e', 'hormuz'],
-        ['arabian_w', 'hormuz'], ['arabian_w', 'aden'], ['arabian_w', 'cape_hope'],
+        ['sri_lanka', 'arabian_e'], ['sri_lanka', 'south_java'],
+        ['arabian_e', 'arabian_w'], ['arabian_e', 'oman_sea'],
+        ['oman_sea', 'hormuz'], ['oman_sea', 'arabian_w'],
+        ['arabian_w', 'aden'], ['arabian_w', 'cape_hope'],
         ['aden', 'bab_el_mandeb'], ['bab_el_mandeb', 'red_sea_c'], ['red_sea_c', 'suez'],
-        ['suez', 'med_e'], ['med_e', 'med_c'], ['med_c', 'med_w'], ['med_w', 'gibraltar'],
+        ['suez', 'port_said'], ['port_said', 'med_e'],
+        ['med_e', 'med_c'], ['med_c', 'med_w'], ['med_w', 'gibraltar'],
         ['gibraltar', 'iberia_w'], ['iberia_w', 'biscay'], ['biscay', 'english_channel'],
-        ['english_channel', 'dover'], ['dover', 'north_sea'],
+        ['english_channel', 'dover'], ['dover', 'north_sea'], ['north_sea', 'north_sea_east'],
         ['iberia_w', 'atlantic_nw'], ['gibraltar', 'atlantic_s'], ['atlantic_s', 'cape_hope'],
         ['scs_s', 'scs_c'], ['scs_c', 'luzon'], ['luzon', 'ecs'], ['luzon', 'japan_pac'],
         ['ecs', 'korea_strait'], ['ecs', 'japan_pac'], ['korea_strait', 'japan_pac'],
         ['japan_pac', 'pacific_w'], ['pacific_w', 'pacific_e'], ['pacific_e', 'cal_coast'],
-        ['timor_sea', 'coral_sea'], ['coral_sea', 'tasman_sea'],
+        ['timor_sea', 'arafura'], ['arafura', 'torres'], ['torres', 'coral_sea'], ['coral_sea', 'tasman_sea'],
         ['timor_sea', 'scs_c'], ['coral_sea', 'pacific_w']
     ];
 
@@ -213,11 +223,34 @@ window.CargoTraceRouting = (function () {
             const leg2 = greatCirclePoints(current, dest, 14);
             fullCoords = leg1.concat(leg2.slice(1));
         } else {
-            fullCoords = [origin, current, dest];
+            // Keep overland routes along inland Java highway corridor if in Java
+            const inJava = (pt) => pt[0] <= -5.5 && pt[0] >= -8.5 && pt[1] >= 105 && pt[1] <= 115;
+            if (inJava(origin) && inJava(dest)) {
+                const tolBrebes = [-6.89, 109.04];
+                const tolNgawi = [-7.39, 111.44];
+                const pts = [origin];
+                if (origin[1] < 109 && current[1] > 109) pts.push(tolBrebes);
+                pts.push(current);
+                if (current[1] < 111.4 && dest[1] > 111.5) pts.push(tolNgawi);
+                pts.push(dest);
+                fullCoords = pts;
+            } else {
+                fullCoords = [origin, current, dest];
+            }
         }
 
         return splitAntimeridian(fullCoords);
     }
 
-    return { getRouteSegments };
+    function getModeSvg(mode, size = 18) {
+        if (mode === 'SEA') {
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10V4"/><path d="M12 4h3"/></svg>`;
+        }
+        if (mode === 'AIR') {
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`;
+        }
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`;
+    }
+
+    return { getRouteSegments, getModeSvg };
 })();
