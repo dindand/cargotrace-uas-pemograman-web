@@ -19,10 +19,6 @@ class AuthController extends Controller
 
     public function showLogin()
     {
-        if (Auth::check()) {
-            return redirect()->route('dashboard');
-        }
-
         // Live Port Weather (Singapore Hub: 1.2644, 103.8400)
         $weather = $this->apiService->getWeather(1.2644, 103.8400);
 

@@ -269,7 +269,7 @@
                 <!-- Remember me & Forgot password -->
                 <div class="flex items-center justify-between text-xs pt-0.5">
                     <label class="flex items-center gap-2 cursor-pointer text-slate-300 select-none">
-                        <input type="checkbox" name="remember" checked class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-900 text-[#00d8f6] focus:ring-0">
+                        <input type="checkbox" name="remember" class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-900 text-[#f6c453] focus:ring-0">
                         <span>Remember me</span>
                     </label>
                     <a href="javascript:void(0)" onclick="alert('Akun Demo:\n• Admin: admin@cargotrace.com\n• Staff: staff@cargotrace.com\n• Customer: customer@cargotrace.com\nPassword semua akun: password')" class="text-[#f6c453] hover:underline font-medium">
