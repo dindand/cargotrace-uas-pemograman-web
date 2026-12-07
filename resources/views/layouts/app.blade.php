@@ -43,16 +43,16 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f3faf6;
-            color: #0f172a;
+            background-color: #f1f5f9;
+            color: #1e293b;
         }
         .mono-font {
             font-family: 'JetBrains Mono', monospace;
         }
         .glass-panel {
             background: #ffffff;
-            border: 1px solid #d1fae5;
-            box-shadow: 0 8px 24px rgba(6, 78, 59, 0.06);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
         }
         /* Unified Emerald & White contrast mapping for main workspace cards */
         main .glass-panel .text-white,
@@ -161,18 +161,18 @@
     </style>
     @stack('styles')
 </head>
-<body class="h-full text-slate-800 flex flex-col bg-[#f3faf6] min-h-screen">
+<body class="h-full text-slate-800 flex flex-col bg-slate-100 min-h-screen">
 
-    <!-- TOP HEADER WITH REAL-TIME INTELLIGENCE TICKER -->
-    <header class="w-full bg-white/95 border-b border-emerald-200 backdrop-blur-md px-4 sm:px-6 py-3 sticky top-0 z-40 flex items-center justify-between shadow-xs">
+    <!-- TOP HEADER WITH REAL-TIME INTELLIGENCE TICKER (EMERALD, GRAY & WHITE) -->
+    <header class="w-full bg-white/95 border-b border-slate-200 backdrop-blur-md px-4 sm:px-6 py-3 sticky top-0 z-40 flex items-center justify-between shadow-xs">
         
         <!-- Left: Brand & Mobile Menu Toggle -->
         <div class="flex items-center gap-4">
-            <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
+            <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 text-emerald-700 hover:bg-slate-200">
                 <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-500 flex items-center justify-center shadow-md shadow-emerald-600/20">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-700/20">
                     <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
                         <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/>
@@ -185,7 +185,7 @@
                     <span class="text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-1">
                         Cargo<span class="text-emerald-600">Trace</span>
                     </span>
-                    <span class="text-[9px] tracking-[0.2em] font-semibold text-emerald-700 uppercase block -mt-1">
+                    <span class="text-[9px] tracking-[0.2em] font-semibold text-slate-500 uppercase block -mt-1">
                         Global Shipment Intelligence
                     </span>
                 </div>
@@ -193,36 +193,36 @@
         </div>
 
         <!-- Center: Real-time Intelligence Ticker -->
-        <div class="hidden md:flex items-center gap-5 bg-emerald-50/80 border border-emerald-200 px-4 py-1.5 rounded-xl text-xs">
+        <div class="hidden md:flex items-center gap-5 bg-slate-100 text-slate-700 border border-slate-200 px-4 py-1.5 rounded-xl text-xs">
             <!-- UTC Clock -->
             <div class="flex items-center gap-2">
                 <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
                 <div>
-                    <span class="mono-font font-bold text-emerald-950" id="header-utc-clock">UTC --:--:--</span>
+                    <span class="mono-font font-bold text-slate-900" id="header-utc-clock">UTC --:--:--</span>
                     <span class="text-[10px] text-slate-500 ml-1" id="header-utc-date">--- --, ----</span>
                 </div>
             </div>
 
-            <div class="h-4 w-[1px] bg-emerald-200"></div>
+            <div class="h-4 w-[1px] bg-slate-300"></div>
 
-            <!-- Singapore Hub Weather -->
+            <!-- Singapore Hub Weather (Live API) -->
             <div class="flex items-center gap-2">
-                <i data-lucide="sun-medium" class="w-4 h-4 text-amber-500"></i>
+                <i data-lucide="sun-medium" class="w-4 h-4 text-emerald-600"></i>
                 <div>
-                    <span class="mono-font font-bold text-emerald-950">28°C</span>
+                    <span class="mono-font font-bold text-slate-900">{{ $headerTemp ?? 28 }}°C</span>
                     <span class="text-[10px] text-slate-500 ml-1">Singapore</span>
                 </div>
             </div>
 
-            <div class="h-4 w-[1px] bg-emerald-200"></div>
+            <div class="h-4 w-[1px] bg-slate-300"></div>
 
-            <!-- Currency USD/IDR -->
+            <!-- Currency USD/IDR (Live API) -->
             <div class="flex items-center gap-2">
                 <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-600"></i>
                 <div>
                     <span class="text-[10px] text-slate-500">USD/IDR</span>
-                    <span class="mono-font font-bold text-emerald-950 ml-1">Rp 16.602</span>
-                    <span class="text-[10px] text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-200 ml-1 font-semibold">+0.12%</span>
+                    <span class="mono-font font-bold text-slate-900 ml-1">Rp {{ number_format($headerIdrRate ?? 16602, 0, ',', '.') }}</span>
+                    <span class="text-[10px] text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-200 ml-1 font-semibold">LIVE</span>
                 </div>
             </div>
         </div>
@@ -269,54 +269,52 @@
     <!-- BODY WRAPPER (SIDEBAR + MAIN CONTENT) -->
     <div class="flex-1 flex overflow-hidden">
         
-        <!-- SIDEBAR NAVIGATION (EMERALD GREEN) -->
-        <aside id="app-sidebar" class="w-64 bg-gradient-to-b from-emerald-900 via-emerald-900 to-emerald-950 border-r border-emerald-800 flex flex-col justify-between p-4 z-30 transition-transform duration-300 lg:translate-x-0 -translate-x-full fixed lg:static inset-y-0 left-0 top-[65px] lg:top-0 text-white">
+        <!-- SIDEBAR NAVIGATION (EMERALD, GRAY & WHITE) -->
+        <aside id="app-sidebar" class="w-64 bg-gradient-to-b from-emerald-900 via-emerald-900 to-slate-900 border-r border-slate-200/20 flex flex-col justify-between p-4 z-30 transition-transform duration-300 lg:translate-x-0 -translate-x-full fixed lg:static inset-y-0 left-0 top-[65px] lg:top-0 text-white">
             <div class="space-y-6">
                 <!-- Navigation Section -->
                 <div>
-                    <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-2">
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-200/80 px-3 mb-2">
                         {{ Auth::user()->isCustomer() ? 'Portal Pelanggan' : 'Operasional Pengiriman' }}
                     </div>
                     <nav class="space-y-1">
                         <!-- Global Map Tracker -->
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('dashboard') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 shadow-md shadow-cyan-950/40' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i data-lucide="map" class="w-4 h-4 text-cyan-400"></i>
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('dashboard') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                            <i data-lucide="map" class="w-4 h-4 {{ request()->routeIs('dashboard') ? 'text-emerald-600' : 'text-emerald-300' }}"></i>
                             <span>{{ Auth::user()->isCustomer() ? 'Peta Kiriman Saya' : 'Fleet Radar & Map' }}</span>
                         </a>
 
                         <!-- Shipments Lifecycle -->
-                        <a href="{{ route('shipments.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('shipments.index') || request()->routeIs('shipments.show') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i data-lucide="package" class="w-4 h-4 text-cyan-400"></i>
+                        <a href="{{ route('shipments.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('shipments.index') || request()->routeIs('shipments.show') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                            <i data-lucide="package" class="w-4 h-4 {{ request()->routeIs('shipments.index') || request()->routeIs('shipments.show') ? 'text-emerald-600' : 'text-emerald-300' }}"></i>
                             <span>{{ Auth::user()->isCustomer() ? 'Daftar Kiriman Saya' : 'Shipments Lifecycle' }}</span>
                         </a>
 
                         @if(Auth::user()->isStaff())
                             <!-- Create Shipment (Staff & Admin only) -->
-                            <a href="{{ route('shipments.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('shipments.create') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                                <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i>
+                            <a href="{{ route('shipments.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('shipments.create') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                                <i data-lucide="plus-circle" class="w-4 h-4 {{ request()->routeIs('shipments.create') ? 'text-emerald-600' : 'text-emerald-300' }}"></i>
                                 <span>Buat Shipment Baru</span>
                             </a>
 
                             <!-- Risk Intelligence -->
-                            <a href="{{ route('intelligence.risk') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('intelligence.risk') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                                <i data-lucide="shield-alert" class="w-4 h-4 text-cyan-400"></i>
+                            <a href="{{ route('intelligence.risk') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('intelligence.risk') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                                <i data-lucide="shield-alert" class="w-4 h-4 {{ request()->routeIs('intelligence.risk') ? 'text-emerald-600' : 'text-emerald-300' }}"></i>
                                 <span>Supply Chain Risk</span>
                             </a>
                         @endif
 
                         <!-- World Ports Explorer -->
-                        <a href="{{ route('ports.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('ports.*') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i data-lucide="anchor" class="w-4 h-4 text-cyan-400"></i>
+                        <a href="{{ route('ports.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('ports.*') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                            <i data-lucide="anchor" class="w-4 h-4 {{ request()->routeIs('ports.*') ? 'text-emerald-600' : 'text-emerald-300' }}"></i>
                             <span>{{ Auth::user()->isCustomer() ? 'Info Pelabuhan' : 'World Ports Explorer' }}</span>
                         </a>
 
-                        @if(Auth::user()->isStaff())
-                            <!-- News Intelligence & Lexicon Sentiment -->
-                            <a href="{{ route('intelligence.news') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('intelligence.news') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                                <i data-lucide="newspaper" class="w-4 h-4 text-cyan-400"></i>
-                                <span>News & Sentiment AI</span>
-                            </a>
-                        @endif
+                        <!-- News Intelligence & Trade Impact (All Roles) -->
+                        <a href="{{ route('intelligence.news') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('intelligence.news') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                            <i data-lucide="newspaper" class="w-4 h-4 {{ request()->routeIs('intelligence.news') ? 'text-emerald-600' : 'text-emerald-300' }}"></i>
+                            <span>{{ Auth::user()->isCustomer() ? 'Berita Ekspor-Impor' : 'News & Sentiment AI' }}</span>
+                        </a>
                     </nav>
                 </div>
 
@@ -390,7 +388,7 @@
         </aside>
 
         <!-- MAIN VIEW CONTAINER -->
-        <main class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 bg-[#f3faf6] text-slate-800">
+        <main class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 bg-slate-100 text-slate-800">
             <!-- Toast / Flash Notification -->
             @if(session('success'))
                 <div class="mb-5 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
