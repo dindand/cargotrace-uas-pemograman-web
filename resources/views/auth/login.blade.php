@@ -20,23 +20,13 @@
         .hd-bg {
             background-color: #021c14;
         }
-        .hd-bg-emerald {
+        .hd-bg-layer {
             background-image:
-                linear-gradient(90deg, rgba(2, 24, 17, 0.92) 0%, rgba(3, 38, 27, 0.65) 45%, rgba(4, 48, 34, 0.35) 100%),
-                url('{{ asset('images/cargotrace_login_hd.jpg') }}');
+                linear-gradient(90deg, rgba(2, 22, 16, 0.45) 0%, rgba(2, 22, 16, 0.12) 34%, transparent 55%),
+                url('{{ asset('images/cargotrace_login_gold.jpg') }}');
             background-size: cover;
-            background-position: center right;
+            background-position: center;
             background-repeat: no-repeat;
-            filter: hue-rotate(-38deg) saturate(145%) brightness(72%) contrast(115%);
-        }
-        .hd-bg-gold-glow {
-            background-image: url('{{ asset('images/cargotrace_login_hd.jpg') }}');
-            background-size: cover;
-            background-position: center right;
-            background-repeat: no-repeat;
-            filter: sepia(100%) saturate(320%) brightness(82%) contrast(165%);
-            mix-blend-mode: screen;
-            opacity: 0.92;
         }
         .role-card {
             background: rgba(6, 30, 22, 0.72);
@@ -84,29 +74,8 @@
 </head>
 <body class="min-h-screen w-full text-slate-100 hd-bg flex flex-col justify-between overflow-x-hidden relative">
 
-    <!-- EMERALD OCEAN + SPARKLING GOLD HIGHLIGHTS BACKGROUND -->
-    <div class="pointer-events-none fixed inset-0 z-0 hd-bg-emerald"></div>
-    <div class="pointer-events-none fixed inset-0 z-0 hd-bg-gold-glow"></div>
-
-    <!-- CURVED FROSTED GLASS LEFT PANEL OVERLAY (MATCHING REFERENCE) -->
-    <div class="hidden lg:block pointer-events-none fixed inset-y-0 left-0 w-[46%] z-0 overflow-hidden">
-        <svg class="w-full h-full" viewBox="0 0 600 900" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="glassCurveGrad" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#021912" stop-opacity="0.88"/>
-                    <stop offset="80%" stop-color="#04291d" stop-opacity="0.72"/>
-                    <stop offset="100%" stop-color="#063828" stop-opacity="0.38"/>
-                </linearGradient>
-                <linearGradient id="curveRimGrad" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#f6c453" stop-opacity="0.08"/>
-                    <stop offset="50%" stop-color="#f6c453" stop-opacity="0.58"/>
-                    <stop offset="100%" stop-color="#f6c453" stop-opacity="0.08"/>
-                </linearGradient>
-            </defs>
-            <path d="M0 0 H520 C610 260 610 640 500 900 H0 Z" fill="url(#glassCurveGrad)"/>
-            <path d="M520 0 C610 260 610 640 500 900" stroke="url(#curveRimGrad)" stroke-width="1.5"/>
-        </svg>
-    </div>
+    <!-- CLEAN HD EMERALD & GOLD BACKGROUND -->
+    <div class="pointer-events-none fixed inset-0 z-0 hd-bg-layer"></div>
 
     <!-- TOP BAR: LIVE INTELLIGENCE TICKER (MATCHING REFERENCE TOP-RIGHT PILL) -->
     <header class="w-full px-6 sm:px-10 pt-4 pb-1 flex items-center justify-end z-20">
