@@ -12,73 +12,95 @@
 
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #030b17;
+            background-color: #031a13;
         }
         .mono {
             font-family: 'JetBrains Mono', monospace;
         }
         .hd-bg {
+            background-color: #021c14;
+        }
+        .hd-bg-emerald {
             background-image:
-                linear-gradient(90deg, rgba(3, 11, 23, 0.82) 0%, rgba(3, 11, 23, 0.50) 40%, rgba(3, 11, 23, 0.08) 70%, rgba(3, 11, 23, 0.18) 100%),
+                linear-gradient(90deg, rgba(2, 24, 17, 0.92) 0%, rgba(3, 38, 27, 0.65) 45%, rgba(4, 48, 34, 0.35) 100%),
                 url('{{ asset('images/cargotrace_login_hd.jpg') }}');
             background-size: cover;
-            background-position: center;
+            background-position: center right;
             background-repeat: no-repeat;
+            filter: hue-rotate(-38deg) saturate(145%) brightness(72%) contrast(115%);
+        }
+        .hd-bg-gold-glow {
+            background-image: url('{{ asset('images/cargotrace_login_hd.jpg') }}');
+            background-size: cover;
+            background-position: center right;
+            background-repeat: no-repeat;
+            filter: sepia(100%) saturate(320%) brightness(82%) contrast(165%);
+            mix-blend-mode: screen;
+            opacity: 0.92;
         }
         .role-card {
-            background: rgba(7, 22, 43, 0.65);
+            background: rgba(6, 30, 22, 0.72);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(100, 140, 180, 0.25);
+            border: 1px solid rgba(212, 162, 76, 0.26);
             transition: all 0.22s ease;
         }
         .role-card:hover {
-            border-color: rgba(0, 216, 246, 0.65);
-            background: rgba(8, 32, 62, 0.78);
+            border-color: rgba(246, 196, 83, 0.7);
+            background: rgba(10, 42, 31, 0.82);
         }
         .role-card.active {
-            border: 1.5px solid #00d8f6;
-            background: linear-gradient(180deg, rgba(0, 216, 246, 0.14) 0%, rgba(6, 28, 56, 0.85) 100%);
-            box-shadow: 0 0 20px rgba(0, 216, 246, 0.25), inset 0 0 12px rgba(0, 216, 246, 0.08);
+            border: 1.5px solid #f6c453;
+            background: linear-gradient(180deg, rgba(246, 196, 83, 0.16) 0%, rgba(8, 38, 28, 0.88) 100%);
+            box-shadow: 0 0 22px rgba(246, 196, 83, 0.28), inset 0 0 14px rgba(246, 196, 83, 0.1);
         }
         .cyber-input {
-            background: rgba(6, 20, 40, 0.78);
+            background: rgba(6, 26, 20, 0.82);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(100, 140, 180, 0.3);
+            color: #f8fafc !important;
+            border: 1px solid rgba(212, 162, 76, 0.32);
             transition: all 0.2s ease;
         }
+        .cyber-input::placeholder {
+            color: #94a3b8 !important;
+        }
         .cyber-input:focus {
-            border-color: #00d8f6;
-            box-shadow: 0 0 0 3px rgba(0, 216, 246, 0.15);
+            border-color: #f6c453;
+            box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.18);
             outline: none;
         }
         .btn-cyan-glow {
-            background: linear-gradient(90deg, #00d8f6 0%, #19e3ff 100%);
-            box-shadow: 0 6px 24px rgba(0, 216, 246, 0.38);
+            background: linear-gradient(90deg, #e0ab43 0%, #f7cf6b 50%, #e0ab43 100%);
+            color: #0b1612 !important;
+            box-shadow: 0 6px 24px rgba(246, 196, 83, 0.38);
             transition: all 0.2s ease;
         }
         .btn-cyan-glow:hover {
-            filter: brightness(1.08);
-            box-shadow: 0 8px 30px rgba(0, 216, 246, 0.55);
+            filter: brightness(1.07);
+            box-shadow: 0 8px 30px rgba(246, 196, 83, 0.55);
             transform: translateY(-1px);
         }
     </style>
 </head>
 <body class="min-h-screen w-full text-slate-100 hd-bg flex flex-col justify-between overflow-x-hidden relative">
 
+    <!-- EMERALD OCEAN + SPARKLING GOLD HIGHLIGHTS BACKGROUND -->
+    <div class="pointer-events-none fixed inset-0 z-0 hd-bg-emerald"></div>
+    <div class="pointer-events-none fixed inset-0 z-0 hd-bg-gold-glow"></div>
+
     <!-- CURVED FROSTED GLASS LEFT PANEL OVERLAY (MATCHING REFERENCE) -->
     <div class="hidden lg:block pointer-events-none fixed inset-y-0 left-0 w-[46%] z-0 overflow-hidden">
         <svg class="w-full h-full" viewBox="0 0 600 900" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="glassCurveGrad" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#030d1d" stop-opacity="0.72"/>
-                    <stop offset="78%" stop-color="#051730" stop-opacity="0.56"/>
-                    <stop offset="100%" stop-color="#072242" stop-opacity="0.32"/>
+                    <stop offset="0%" stop-color="#021912" stop-opacity="0.88"/>
+                    <stop offset="80%" stop-color="#04291d" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#063828" stop-opacity="0.38"/>
                 </linearGradient>
                 <linearGradient id="curveRimGrad" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#00d8f6" stop-opacity="0.06"/>
-                    <stop offset="50%" stop-color="#00d8f6" stop-opacity="0.38"/>
-                    <stop offset="100%" stop-color="#00d8f6" stop-opacity="0.06"/>
+                    <stop offset="0%" stop-color="#f6c453" stop-opacity="0.08"/>
+                    <stop offset="50%" stop-color="#f6c453" stop-opacity="0.58"/>
+                    <stop offset="100%" stop-color="#f6c453" stop-opacity="0.08"/>
                 </linearGradient>
             </defs>
             <path d="M0 0 H520 C610 260 610 640 500 900 H0 Z" fill="url(#glassCurveGrad)"/>
@@ -88,10 +110,10 @@
 
     <!-- TOP BAR: LIVE INTELLIGENCE TICKER (MATCHING REFERENCE TOP-RIGHT PILL) -->
     <header class="w-full px-6 sm:px-10 pt-4 pb-1 flex items-center justify-end z-20">
-        <div class="inline-flex flex-wrap items-center gap-4 sm:gap-6 bg-[#061428]/80 backdrop-blur-md border border-cyan-500/25 px-5 py-2.5 rounded-2xl shadow-xl">
+        <div class="inline-flex flex-wrap items-center gap-4 sm:gap-6 bg-[#031c14]/95 backdrop-blur-md border border-[#f6c453]/35 px-5 py-2.5 rounded-2xl shadow-xl">
             <!-- UTC Clock -->
             <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-cyan-400">
+                <div class="w-7 h-7 rounded-full bg-[#f6c453]/15 border border-[#f6c453]/35 flex items-center justify-center text-[#f6c453]">
                     <i data-lucide="clock" class="w-3.5 h-3.5"></i>
                 </div>
                 <div class="leading-tight">
@@ -137,8 +159,8 @@
 
             <!-- Brand Logo -->
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                    <svg class="w-7 h-7 text-[#00d8f6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="w-12 h-12 rounded-xl bg-[#f6c453]/15 border border-[#f6c453]/45 flex items-center justify-center shadow-lg shadow-[#f6c453]/20">
+                    <svg class="w-7 h-7 text-[#f6c453]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
                         <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/>
                         <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/>
@@ -148,9 +170,9 @@
                 </div>
                 <div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-none">
-                        Cargo<span class="text-[#00d8f6]">Trace</span>
+                        Cargo<span class="text-[#f6c453]">Trace</span>
                     </h1>
-                    <p class="text-[10px] tracking-[0.22em] font-semibold text-slate-300 uppercase mt-1">
+                    <p class="text-[10px] tracking-[0.22em] font-semibold text-emerald-100/80 uppercase mt-1">
                         Global Shipment Intelligence
                     </p>
                 </div>
@@ -159,7 +181,7 @@
             <!-- Welcome Heading -->
             <div>
                 <h2 class="text-2xl sm:text-[26px] font-bold text-white leading-tight">
-                    Welcome to <span class="text-[#00d8f6]">CargoTrace</span>
+                    Welcome to <span class="text-[#f6c453]">CargoTrace</span>
                 </h2>
                 <p class="text-sm font-semibold text-slate-200 mt-1">
                     Monitor. Track. Deliver.
@@ -173,10 +195,10 @@
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                        <i data-lucide="users" class="w-3.5 h-3.5 text-[#00d8f6]"></i>
+                        <i data-lucide="users" class="w-3.5 h-3.5 text-[#f6c453]"></i>
                         Select Your Role
                     </span>
-                    <span class="text-[10px] text-cyan-300/90">Klik role untuk isi otomatis • Double-klik untuk langsung masuk</span>
+                    <span class="text-[10px] text-[#f6c453]/90">Klik role untuk isi otomatis • Double-klik untuk langsung masuk</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2.5">
@@ -184,10 +206,10 @@
                     <div onclick="selectRole('admin')" ondblclick="window.location.href='{{ route('quick-login', 'admin') }}'" id="card-admin"
                         class="role-card active rounded-xl p-3 cursor-pointer select-none flex flex-col justify-between">
                         <div class="flex items-start justify-between mb-2">
-                            <div class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-[#00d8f6]">
+                            <div class="w-7 h-7 rounded-lg bg-[#f6c453]/20 border border-[#f6c453]/40 flex items-center justify-center text-[#f6c453]">
                                 <i data-lucide="shield-check" class="w-4 h-4"></i>
                             </div>
-                            <div class="role-check w-4 h-4 rounded-full bg-[#00d8f6] flex items-center justify-center text-slate-950">
+                            <div class="role-check w-4 h-4 rounded-full bg-[#f6c453] flex items-center justify-center text-slate-950">
                                 <i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>
                             </div>
                         </div>
@@ -203,7 +225,7 @@
                     <div onclick="selectRole('staff')" ondblclick="window.location.href='{{ route('quick-login', 'staff') }}'" id="card-staff"
                         class="role-card rounded-xl p-3 cursor-pointer select-none flex flex-col justify-between">
                         <div class="flex items-start justify-between mb-2">
-                            <div class="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-cyan-300">
+                            <div class="w-7 h-7 rounded-lg bg-[#f6c453]/10 border border-[#f6c453]/25 flex items-center justify-center text-[#f6c453]">
                                 <i data-lucide="ship" class="w-4 h-4"></i>
                             </div>
                             <div class="role-check w-4 h-4 rounded-full border border-slate-500/70 flex items-center justify-center text-transparent">
@@ -222,7 +244,7 @@
                     <div onclick="selectRole('customer')" ondblclick="window.location.href='{{ route('quick-login', 'customer') }}'" id="card-customer"
                         class="role-card rounded-xl p-3 cursor-pointer select-none flex flex-col justify-between">
                         <div class="flex items-start justify-between mb-2">
-                            <div class="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-cyan-300">
+                            <div class="w-7 h-7 rounded-lg bg-[#f6c453]/10 border border-[#f6c453]/25 flex items-center justify-center text-[#f6c453]">
                                 <i data-lucide="package-check" class="w-4 h-4"></i>
                             </div>
                             <div class="role-check w-4 h-4 rounded-full border border-slate-500/70 flex items-center justify-center text-transparent">
@@ -281,7 +303,7 @@
                         <input type="checkbox" name="remember" checked class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-900 text-[#00d8f6] focus:ring-0">
                         <span>Remember me</span>
                     </label>
-                    <a href="javascript:void(0)" onclick="alert('Akun Demo:\n• Admin: admin@cargotrace.com\n• Staff: staff@cargotrace.com\n• Customer: customer@cargotrace.com\nPassword semua akun: password')" class="text-[#00d8f6] hover:underline font-medium">
+                    <a href="javascript:void(0)" onclick="alert('Akun Demo:\n• Admin: admin@cargotrace.com\n• Staff: staff@cargotrace.com\n• Customer: customer@cargotrace.com\nPassword semua akun: password')" class="text-[#f6c453] hover:underline font-medium">
                         Forgot password?
                     </a>
                 </div>
@@ -314,35 +336,37 @@
 
     <!-- FOOTER FEATURE STRIP (MATCHING REFERENCE BOTTOM BADGES) -->
     <footer class="w-full px-6 sm:px-12 lg:px-14 py-3 z-10">
-        <div class="flex flex-wrap items-center justify-center lg:justify-end gap-6 sm:gap-10 text-xs">
+        <div class="flex flex-wrap items-center justify-center lg:justify-end">
+            <div class="inline-flex flex-wrap items-center gap-6 sm:gap-10 text-xs bg-[#031c14]/95 backdrop-blur-md border border-[#f6c453]/25 px-6 py-3 rounded-2xl shadow-xl">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-[#00d8f6]">
+                <div class="w-8 h-8 rounded-full bg-[#f6c453]/15 border border-[#f6c453]/35 flex items-center justify-center text-[#f6c453]">
                     <i data-lucide="globe" class="w-4 h-4"></i>
                 </div>
                 <div>
                     <div class="font-bold text-white">Global Coverage</div>
-                    <div class="text-[11px] text-slate-400">Track worldwide shipments</div>
+                    <div class="text-[11px] text-slate-300">Track worldwide shipments</div>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-[#00d8f6]">
+                <div class="w-8 h-8 rounded-full bg-[#f6c453]/15 border border-[#f6c453]/35 flex items-center justify-center text-[#f6c453]">
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                 </div>
                 <div>
                     <div class="font-bold text-white">Real-Time Data</div>
-                    <div class="text-[11px] text-slate-400">Live updates & analytics</div>
+                    <div class="text-[11px] text-slate-300">Live updates & analytics</div>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-[#00d8f6]">
+                <div class="w-8 h-8 rounded-full bg-[#f6c453]/15 border border-[#f6c453]/35 flex items-center justify-center text-[#f6c453]">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
                 </div>
                 <div>
                     <div class="font-bold text-white">Trusted & Secure</div>
-                    <div class="text-[11px] text-slate-400">Enterprise-grade security</div>
+                    <div class="text-[11px] text-slate-300">Enterprise-grade security</div>
                 </div>
+            </div>
             </div>
         </div>
     </footer>
@@ -363,7 +387,7 @@
 
                 if (r === role) {
                     card.classList.add('active');
-                    check.className = 'role-check w-4 h-4 rounded-full bg-[#00d8f6] flex items-center justify-center text-slate-950';
+                    check.className = 'role-check w-4 h-4 rounded-full bg-[#f6c453] flex items-center justify-center text-slate-950';
                 } else {
                     card.classList.remove('active');
                     check.className = 'role-check w-4 h-4 rounded-full border border-slate-500/70 flex items-center justify-center text-transparent';
