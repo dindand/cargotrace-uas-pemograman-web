@@ -51,8 +51,20 @@
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>Buat Shipment</span>
                 </a>
+                <a href="{{ route('simulator.index') }}" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-200 font-semibold flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>Simulator</span>
+                </a>
             @endif
             @if(Auth::user()->isAdmin())
+                <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 font-semibold flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                    <span>Kelola User</span>
+                </a>
+                <a href="{{ route('admin.master') }}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 font-semibold flex items-center gap-1.5">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <span>Carrier & Lokasi</span>
+                </a>
                 <a href="{{ route('admin.audit') }}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 font-semibold flex items-center gap-1.5">
                     <i data-lucide="activity" class="w-3.5 h-3.5"></i>
                     <span>Audit Log</span>
@@ -206,13 +218,13 @@
         </div>
 
         <!-- The Map Canvas -->
-        <div class="relative w-full rounded-2xl overflow-hidden border border-cyan-500/20" style="height: 520px;">
-            <div id="fleetMap" class="dark-osm-tiles" style="height: 520px; width: 100%; z-index: 1;"></div>
+        <div class="relative w-full rounded-2xl overflow-hidden border border-emerald-200" style="height: 520px;">
+            <div id="fleetMap" style="height: 520px; width: 100%; z-index: 1;"></div>
 
             <!-- Map Theme Toggle -->
-            <div class="absolute top-3 right-3 z-[1000] flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md border border-cyan-500/30 p-1 rounded-xl text-[10px] font-bold">
-                <button type="button" onclick="setMapTheme('dark')" id="theme-dark-btn" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">Dark Cyber</button>
-                <button type="button" onclick="setMapTheme('light')" id="theme-light-btn" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">Standard OSM</button>
+            <div class="absolute top-3 right-3 z-[1000] flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-emerald-200 p-1 rounded-xl text-[10px] font-bold shadow-sm">
+                <button type="button" onclick="setMapTheme('light')" id="theme-light-btn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white">Peta Terang</button>
+                <button type="button" onclick="setMapTheme('dark')" id="theme-dark-btn" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Mode Gelap</button>
             </div>
 
             <!-- Legend Overlay -->
@@ -361,13 +373,29 @@
                             <!-- ETA & Delay -->
                             <td class="py-3.5 px-4">
                                 <div class="mono-font text-white">{{ $s->estimated_arrival->format('M d, H:i') }}</div>
-                                @if($s->is_delayed)
+                                @if($s->current_status === 'DELIVERED')
+                                    <div class="text-[10px] text-emerald-400 font-semibold mt-0.5">✅ Sudah Sampai</div>
+                                @elseif($s->is_delayed)
                                     <div class="text-[10px] text-rose-400 font-bold flex items-center gap-1 mt-0.5">
                                         <i data-lucide="clock-alert" class="w-3 h-3"></i>
-                                        +{{ $s->delay_duration_hours }}h Delayed ({{ $s->delay_severity }})
+                                        Telat +{{ $s->delay_duration_hours }} jam ({{ $s->delay_severity }})
                                     </div>
                                 @else
-                                    <div class="text-[10px] text-emerald-400 font-medium">On Schedule</div>
+                                    @php
+                                        $diffHours = max(0, now()->diffInHours($s->estimated_arrival, false));
+                                        $days = intdiv($diffHours, 24);
+                                        $hours = $diffHours % 24;
+                                        if ($days >= 7) {
+                                            $weeks = intdiv($days, 7);
+                                            $remDays = $days % 7;
+                                            $etaHuman = "Tiba {$weeks} minggu" . ($remDays > 0 ? " {$remDays} hari" : '') . " lagi";
+                                        } elseif ($days > 0) {
+                                            $etaHuman = "Tiba {$days} hari" . ($hours > 0 ? " {$hours} jam" : '') . " lagi";
+                                        } else {
+                                            $etaHuman = $diffHours > 0 ? "Tiba {$hours} jam lagi" : "Segera tiba";
+                                        }
+                                    @endphp
+                                    <div class="text-[10px] text-cyan-300 font-semibold mt-0.5">⏳ {{ $etaHuman }}</div>
                                 @endif
                             </td>
 
@@ -396,6 +424,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/cargotrace-routing.js') }}"></script>
 <script>
     const mapPoints = @json($mapPoints);
 
@@ -425,21 +454,97 @@
         const lightBtn = document.getElementById('theme-light-btn');
         if (theme === 'dark') {
             el.classList.add('dark-osm-tiles');
-            darkBtn.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
-            lightBtn.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+            darkBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
+            lightBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800';
         } else {
             el.classList.remove('dark-osm-tiles');
-            lightBtn.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
-            darkBtn.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+            lightBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
+            darkBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800';
         }
     }
 
     let markersLayer = L.layerGroup().addTo(map);
     let routesLayer = L.layerGroup().addTo(map);
+    let movingVehicles = [];
+    let animationTimer = null;
 
     let activeMode = 'ALL';
     let activeSource = 'ALL';
     let activeTrade = 'ALL';
+
+    function formatRemainingEta(etaIso, status, isDelayed, delayHours) {
+        if (status === 'DELIVERED') return '<span style="color:#34d399;font-weight:700;">✅ Sudah Sampai</span>';
+        if (isDelayed) return `<span style="color:#fbbf24;font-weight:700;">⚠️ Telat +${delayHours} jam</span>`;
+        if (!etaIso) return '<span style="color:#38bdf8;">Dalam Perjalanan</span>';
+
+        const diffMs = new Date(etaIso).getTime() - Date.now();
+        if (diffMs <= 0) return '<span style="color:#38bdf8;font-weight:700;">⏳ Segera Tiba</span>';
+
+        const totalHours = Math.floor(diffMs / 3600000);
+        const days = Math.floor(totalHours / 24);
+        const hours = totalHours % 24;
+
+        if (days >= 7) {
+            const weeks = Math.floor(days / 7);
+            const remDays = days % 7;
+            return `<span style="color:#38bdf8;font-weight:700;">⏳ Tiba ${weeks} minggu${remDays > 0 ? ' ' + remDays + ' hari' : ''} lagi</span>`;
+        }
+        if (days > 0) {
+            return `<span style="color:#38bdf8;font-weight:700;">⏳ Tiba ${days} hari${hours > 0 ? ' ' + hours + ' jam' : ''} lagi</span>`;
+        }
+        return `<span style="color:#38bdf8;font-weight:700;">⏳ Tiba ${Math.max(1, hours)} jam lagi</span>`;
+    }
+
+    function interpolateAlongPath(path, progress) {
+        if (!path || path.length === 0) return null;
+        if (path.length === 1 || progress <= 0) return path[0];
+        if (progress >= 1) return path[path.length - 1];
+
+        let totalLen = 0;
+        const segLens = [];
+        for (let i = 0; i < path.length - 1; i++) {
+            const dLat = path[i + 1][0] - path[i][0];
+            const dLng = path[i + 1][1] - path[i][1];
+            // Skip antimeridian jump segments
+            const len = Math.abs(dLng) > 180 ? 0 : Math.hypot(dLat, dLng);
+            segLens.push(len);
+            totalLen += len;
+        }
+        if (totalLen === 0) return path[0];
+
+        const target = totalLen * progress;
+        let acc = 0;
+        for (let i = 0; i < segLens.length; i++) {
+            const len = segLens[i];
+            if (acc + len >= target && len > 0) {
+                const localT = (target - acc) / len;
+                return [
+                    path[i][0] + (path[i + 1][0] - path[i][0]) * localT,
+                    path[i][1] + (path[i + 1][1] - path[i][1]) * localT
+                ];
+            }
+            acc += len;
+        }
+        return path[path.length - 1];
+    }
+
+    function startVehicleAnimation() {
+        if (animationTimer) clearInterval(animationTimer);
+        if (movingVehicles.length === 0) return;
+
+        const updateRealTimePositions = () => {
+            const nowMs = Date.now();
+            movingVehicles.forEach(v => {
+                if (!v.depMs || !v.etaMs || v.etaMs <= v.depMs) return;
+                const progress = Math.max(0.02, Math.min(0.98, (nowMs - v.depMs) / (v.etaMs - v.depMs)));
+                const pos = interpolateAlongPath(v.path, progress);
+                if (pos) v.marker.setLatLng(pos);
+            });
+        };
+
+        // Update gently every 5 seconds according to real-world elapsed time
+        animationTimer = setInterval(updateRealTimePositions, 5000);
+    }
 
     function createCustomIcon(point) {
         const isCustom = Boolean(point.is_simulation);
@@ -472,6 +577,11 @@
     function renderMap() {
         markersLayer.clearLayers();
         routesLayer.clearLayers();
+        movingVehicles = [];
+        if (animationTimer) {
+            clearInterval(animationTimer);
+            animationTimer = null;
+        }
 
         const filtered = mapPoints.filter(p => {
             const matchMode = activeMode === 'ALL' || p.mode === activeMode;
@@ -504,28 +614,53 @@
                 fillOpacity: 0.9
             }).bindTooltip(`Destination: ${p.dest_name}`).addTo(markersLayer);
 
-            // Draw Route Polyline (Separated style per mode & colored Blue=System / Red=Custom)
-            const routePath = [
+            // Draw Route Polyline (Maritime Sea-Lanes for SEA, Great Circle for AIR, Highway for LAND)
+            const routeSegments = window.CargoTraceRouting.getRouteSegments(
+                p.mode,
                 [p.origin_lat, p.origin_lng],
                 [p.current_lat, p.current_lng],
                 [p.dest_lat, p.dest_lng]
-            ];
+            );
 
-            L.polyline(routePath, {
-                color: routeColor,
-                weight: lineWeight,
-                dashArray: dashPattern,
-                opacity: 0.78
-            }).addTo(routesLayer);
+            routeSegments.forEach(segment => {
+                L.polyline(segment, {
+                    color: routeColor,
+                    weight: lineWeight,
+                    dashArray: dashPattern,
+                    opacity: 0.78
+                }).addTo(routesLayer);
+            });
 
             // Draw Active Moving Vehicle Marker
             const marker = L.marker([p.current_lat, p.current_lng], {
                 icon: createCustomIcon(p)
             }).addTo(markersLayer);
 
+            // Move IN_TRANSIT vehicles strictly by real-time elapsed progress (departure -> ETA)
+            if (p.status === 'IN_TRANSIT' && routeSegments.length > 0 && p.departure_iso && p.eta_iso) {
+                const flatPath = routeSegments.flat();
+                const depMs = new Date(p.departure_iso).getTime();
+                const etaMs = new Date(p.eta_iso).getTime();
+                if (etaMs > depMs) {
+                    const progress = Math.max(0.02, Math.min(0.98, (Date.now() - depMs) / (etaMs - depMs)));
+                    const realTimePos = interpolateAlongPath(flatPath, progress);
+                    if (realTimePos) {
+                        marker.setLatLng(realTimePos);
+                    }
+                    movingVehicles.push({
+                        marker,
+                        path: flatPath,
+                        depMs,
+                        etaMs
+                    });
+                }
+            }
+
             const sourceBadge = isCustom
                 ? '<span style="font-size: 9px; padding: 2px 6px; border-radius: 4px; background: rgba(239,68,68,0.2); color: #fda4af; border: 1px solid rgba(239,68,68,0.4);">🔴 BUATAN / DUMMY</span>'
                 : '<span style="font-size: 9px; padding: 2px 6px; border-radius: 4px; background: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4);">🔵 ASLI SISTEM</span>';
+
+            const etaCountdown = formatRemainingEta(p.eta_iso, p.status, p.is_delayed, p.delay_hours);
 
             // Popup with Dark Cyber Styling
             const popupContent = `
@@ -538,7 +673,7 @@
                     <div style="font-size: 11px; font-weight: 600; color: #ffffff; margin-bottom: 4px;">${p.cargo}</div>
                     <div style="font-size: 10px; color: #94a3b8; margin-bottom: 2px;">Waypoint: <strong style="color: #cbd5e1;">${p.current_loc}</strong></div>
                     <div style="font-size: 10px; color: #94a3b8; margin-bottom: 2px;">ETA: <span style="color: #ffffff;">${p.eta}</span></div>
-                    ${p.is_delayed ? `<div style="font-size: 10px; color: #fbbf24; font-weight: 700; margin-top: 4px;">⚠️ +${p.delay_hours}h Delay (${p.delay_severity})</div>` : ''}
+                    <div style="font-size: 11px; margin-top: 4px;">${etaCountdown}</div>
                     <div style="margin-top: 10px; text-align: right;">
                         <a href="${p.url}" style="display: inline-block; padding: 4px 10px; background: ${routeColor}; color: #020617; font-size: 10px; font-weight: 700; border-radius: 6px; text-decoration: none;">Track Details →</a>
                     </div>
@@ -549,6 +684,8 @@
                 className: 'custom-dark-popup'
             });
         });
+
+        startVehicleAnimation();
 
         // Sync manifest table rows below with active filters
         document.querySelectorAll('.shipment-row').forEach(row => {

@@ -92,7 +92,9 @@ class DashboardController extends Controller
                 'dest_lat'        => (float) $s->destination->latitude,
                 'dest_lng'        => (float) $s->destination->longitude,
                 'is_simulation'   => $s->is_simulation,
+                'departure_iso'   => ($s->actual_departure ?? $s->estimated_departure)?->toIso8601String(),
                 'eta'             => $s->estimated_arrival->format('M d, H:i'),
+                'eta_iso'         => $s->estimated_arrival->toIso8601String(),
                 'url'             => route('shipments.show', $s->id),
             ];
         });

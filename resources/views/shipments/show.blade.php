@@ -418,6 +418,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/cargotrace-routing.js') }}"></script>
 <script>
     const originLat = {{ (float) $shipment->origin->latitude }};
     const originLng = {{ (float) $shipment->origin->longitude }};
@@ -459,17 +460,22 @@
         fillOpacity: 1
     }).bindTooltip(`Destination: {{ $shipment->destination->name }}`).addTo(sMap);
 
-    // Polyline
-    L.polyline([
+    // Route Polylines (Sea-Lanes for SEA, Great Circle for AIR, Direct for LAND)
+    const routeSegments = window.CargoTraceRouting.getRouteSegments(
+        '{{ $shipment->transport_mode }}',
         [originLat, originLng],
         [currLat, currLng],
         [destLat, destLng]
-    ], {
-        color: '{{ $shipment->is_delayed ? "#f43f5e" : "#00d8f6" }}',
-        weight: 3,
-        dashArray: '6, 8',
-        opacity: 0.8
-    }).addTo(sMap);
+    );
+
+    routeSegments.forEach(segment => {
+        L.polyline(segment, {
+            color: '{{ $shipment->is_simulation ? "#ef4444" : ($shipment->is_delayed ? "#f59e0b" : "#38bdf8") }}',
+            weight: 3,
+            dashArray: '{{ $shipment->transport_mode === "SEA" ? "" : ($shipment->transport_mode === "AIR" ? "3, 7" : "10, 5") }}' || null,
+            opacity: 0.85
+        }).addTo(sMap);
+    });
 
     // Current Vehicle Marker
     const vehicleIcon = L.divIcon({
