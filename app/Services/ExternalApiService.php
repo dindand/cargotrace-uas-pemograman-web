@@ -102,6 +102,112 @@ class ExternalApiService
     }
 
     /**
+     * Fetch real-time maritime, export-import & economy news from live RSS feeds.
+     */
+    public function getLiveMaritimeNews(bool $forceRefresh = false): array
+    {
+        $cacheKey = 'live_maritime_news_v1';
+        if ($forceRefresh) {
+            Cache::forget($cacheKey);
+        }
+
+        return Cache::remember($cacheKey, 900, function () {
+            $feeds = [
+                [
+                    'url' => 'https://www.antaranews.com/rss/ekonomi.xml',
+                    'category' => 'economy',
+                    'source' => 'ANTARA Ekonomi (Live)',
+                ],
+                [
+                    'url' => 'https://gcaptain.com/feed/',
+                    'category' => 'shipping',
+                    'source' => 'gCaptain Maritime (Live)',
+                ],
+                [
+                    'url' => 'https://www.cnbc.com/id/100003114/device/rss/rss.html',
+                    'category' => 'logistics',
+                    'source' => 'CNBC Global Trade (Live)',
+                ],
+            ];
+
+            $articles = [];
+
+            foreach ($feeds as $feed) {
+                try {
+                    $response = Http::timeout(6)
+                        ->withHeaders(['User-Agent' => 'CargoTrace/1.0'])
+                        ->get($feed['url']);
+
+                    if (!$response->successful()) {
+                        continue;
+                    }
+
+                    $xml = @simplexml_load_string($response->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
+                    if (!$xml || !isset($xml->channel->item)) {
+                        continue;
+                    }
+
+                    $count = 0;
+                    foreach ($xml->channel->item as $item) {
+                        if ($count >= 6) {
+                            break;
+                        }
+
+                        $title = trim((string) $item->title);
+                        $link = trim((string) $item->link);
+                        $rawDesc = (string) $item->description;
+                        $pubDate = (string) $item->pubDate;
+
+                        // Extract image from enclosure, media:content, or <img> inside description
+                        $image = null;
+                        if (isset($item->enclosure['url'])) {
+                            $image = (string) $item->enclosure['url'];
+                        }
+                        if (!$image) {
+                            $media = $item->children('http://search.yahoo.com/mrss/');
+                            if (isset($media->content)) {
+                                $attrs = $media->content->attributes();
+                                if (isset($attrs['url'])) {
+                                    $image = (string) $attrs['url'];
+                                }
+                            }
+                        }
+                        if (!$image && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawDesc, $m)) {
+                            $image = $m[1];
+                        }
+
+                        $cleanDesc = trim(html_entity_decode(strip_tags($rawDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                        $cleanDesc = preg_replace('/\s+/', ' ', $cleanDesc);
+                        if ($cleanDesc === '') {
+                            $cleanDesc = $title;
+                        }
+
+                        $articles[] = [
+                            'title' => $title,
+                            'url' => $link,
+                            'category' => $feed['category'],
+                            'source' => $feed['source'],
+                            'image' => $image,
+                            'content_preview' => mb_strimwidth($cleanDesc, 0, 260, '...'),
+                            'full_content' => $cleanDesc,
+                            'published_at' => $pubDate ? \Carbon\Carbon::parse($pubDate) : now(),
+                            'is_live' => true,
+                        ];
+                        $count++;
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Live RSS feed failed ({$feed['url']}): " . $e->getMessage());
+                }
+            }
+
+            // Sort newest first
+            usort($articles, fn ($a, $b) => $b['published_at']->timestamp <=> $a['published_at']->timestamp);
+
+            return $articles;
+        });
+    }
+
+    /**
      * Map WMO weather codes to human readable condition string.
      */
     private function mapWeatherCode(int $code): string

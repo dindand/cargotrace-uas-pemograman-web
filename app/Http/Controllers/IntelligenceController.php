@@ -61,22 +61,43 @@ class IntelligenceController extends Controller
     {
         $category = $request->query('category', 'ALL');
         $impact = $request->query('impact', 'ALL');
-        $query = NewsArticle::orderBy('published_at', 'desc');
+        $forceRefresh = $request->boolean('refresh');
+
+        // 1. Fetch real-time live news from RSS/API
+        $liveRaw = $this->apiService->getLiveMaritimeNews($forceRefresh);
+
+        if (!empty($liveRaw)) {
+            $allItems = collect($liveRaw)->map(function ($item) {
+                $analysis = $this->sentimentService->analyze($item['title'] . ' ' . $item['full_content']);
+                $item['sentiment'] = $analysis['sentiment'] ?? 'Neutral';
+                return (object) $item;
+            });
+            $isLiveFeed = true;
+        } else {
+            // Fallback to DB articles if offline
+            $allItems = NewsArticle::orderBy('published_at', 'desc')->get()->map(function ($a) {
+                $a->is_live = false;
+                $a->image = null;
+                $a->full_content = $a->content_preview;
+                return $a;
+            });
+            $isLiveFeed = false;
+        }
 
         if ($category !== 'ALL') {
-            $query->where('category', $category);
+            $allItems = $allItems->where('category', $category);
         }
 
         if ($impact !== 'ALL') {
-            $query->where('sentiment', $impact);
+            $allItems = $allItems->where('sentiment', $impact);
         }
 
-        $articles = $query->paginate(9)->withQueryString();
+        $articles = $allItems->values();
 
         $positiveWords = PositiveWord::pluck('word')->toArray();
         $negativeWords = NegativeWord::pluck('word')->toArray();
 
-        return view('intelligence.news', compact('articles', 'positiveWords', 'negativeWords', 'category', 'impact'));
+        return view('intelligence.news', compact('articles', 'positiveWords', 'negativeWords', 'category', 'impact', 'isLiveFeed'));
     }
 
     public function testSentiment(Request $request)

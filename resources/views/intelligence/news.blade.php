@@ -8,18 +8,30 @@
     <!-- Top Headline -->
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
-                <i data-lucide="newspaper" class="w-6 h-6 text-emerald-600"></i>
-                Berita Perdagangan & Dampak Ekspor–Impor
-            </h1>
-            <p class="text-xs text-slate-400">
-                Pantau kejadian maritim & ekonomi dunia — klik kartu berita untuk membaca penjelasan lengkap (Penghambat vs Menguntungkan).
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                    <i data-lucide="newspaper" class="w-6 h-6 text-emerald-600"></i>
+                    Berita Perdagangan & Dampak Ekspor–Impor
+                </h1>
+                @if($isLiveFeed ?? false)
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span> LIVE REAL-TIME
+                    </span>
+                @endif
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+                Berita asli terkini dari ANTARA Ekonomi, gCaptain Maritime & CNBC Trade — klik kartu berita untuk melihat penjelasan & sumber asli.
             </p>
         </div>
 
         <!-- Filter Category & Impact Tabs -->
         <div class="flex flex-col items-start lg:items-end gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('intelligence.news', ['category' => $category, 'impact' => $impact, 'refresh' => 1]) }}"
+                    class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold inline-flex items-center gap-1">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Refresh Berita</span>
+                </a>
                 <a href="{{ route('intelligence.news', ['category' => 'ALL', 'impact' => $impact]) }}"
                     class="px-3 py-1.5 rounded-xl border font-semibold {{ $category === 'ALL' ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">
                     Semua Topik
@@ -61,9 +73,10 @@
             @php
                 $isNeg = $a->sentiment === 'Negative';
                 $isPos = $a->sentiment === 'Positive';
-                $coverImg = ($loop->index % 2 === 0)
+                $fallbackImg = ($loop->index % 2 === 0)
                     ? asset('images/cargotrace_login_gold.jpg')
                     : asset('images/cargotrace_login_hd.jpg');
+                $coverImg = !empty($a->image) ? $a->image : $fallbackImg;
                 $impactLabel = $isNeg ? 'Penghambat / Risiko' : ($isPos ? 'Menguntungkan / Peluang' : 'Info Netral');
                 $impactExplain = $isNeg
                     ? 'Berita ini berpotensi menghambat jadwal pengiriman (keterlambatan kapal/pesawat, kepadatan pelabuhan, atau kenaikan biaya). Disarankan menyiapkan rute cadangan dan memperketat pantauan ETA.'
@@ -79,14 +92,15 @@
                 data-source="{{ $a->source ?? 'GNews Maritime' }}"
                 data-date="{{ $a->published_at ? $a->published_at->format('d M Y, H:i') : 'Terbaru' }}"
                 data-img="{{ $coverImg }}"
-                data-content="{{ $a->content_preview }}"
+                data-url="{{ $a->url ?? '' }}"
+                data-content="{{ $a->full_content ?? $a->content_preview }}"
                 data-explain="{{ $impactExplain }}"
                 class="glass-panel rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer hover:shadow-xl hover:-translate-y-0.5 transition-all group border {{ $isNeg ? 'border-rose-200' : ($isPos ? 'border-emerald-200' : 'border-slate-200') }}">
 
                 <div>
                     <!-- News Cover Image -->
                     <div class="relative h-40 w-full overflow-hidden bg-slate-900">
-                        <img src="{{ $coverImg }}" alt="{{ $a->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <img src="{{ $coverImg }}" onerror="this.src='{{ $fallbackImg }}'" alt="{{ $a->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
                         <div class="absolute top-3 left-3 flex items-center gap-1.5">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-white/90 text-slate-900">
@@ -128,10 +142,6 @@
                 Belum ada berita pada kategori ini.
             </div>
         @endforelse
-    </div>
-
-    <div class="mt-4">
-        {{ $articles->links() }}
     </div>
 
     @if(Auth::user()->isStaff())
@@ -225,8 +235,9 @@
                     <div class="font-bold uppercase tracking-wider mb-1 text-[11px]">Analisis Dampak untuk Ekspor–Impor:</div>
                     <p id="modalNewsExplain"></p>
                 </div>
-                <div class="flex justify-end pt-2">
-                    <button type="button" onclick="closeNewsModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Tutup Penjelasan</button>
+                <div class="flex items-center justify-between pt-2">
+                    <a id="modalNewsSourceLink" href="#" target="_blank" rel="noopener" class="hidden px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">Baca di Sumber Asli ↗</a>
+                    <button type="button" onclick="closeNewsModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs ml-auto">Tutup Penjelasan</button>
                 </div>
             </div>
         </div>
@@ -244,6 +255,14 @@
         document.getElementById('modalNewsContent').innerText = d.content;
         document.getElementById('modalNewsExplain').innerText = d.explain;
         document.getElementById('modalNewsMeta').innerText = `${d.source} • ${d.date}`;
+
+        const sourceLink = document.getElementById('modalNewsSourceLink');
+        if (d.url) {
+            sourceLink.href = d.url;
+            sourceLink.classList.remove('hidden');
+        } else {
+            sourceLink.classList.add('hidden');
+        }
 
         const badge = document.getElementById('modalNewsBadge');
         const box = document.getElementById('modalNewsExplainBox');
