@@ -72,6 +72,7 @@ class IntelligenceController extends Controller
                 $analysis = $this->sentimentService->analyze($text);
                 $item['sentiment'] = $analysis['sentiment'] ?? 'Neutral';
                 $item['decision_note'] = $this->buildDecisionNote($text, $item['sentiment']);
+                $item['published_at'] = \Carbon\Carbon::createFromTimestamp($item['published_ts'] ?? time());
                 return (object) $item;
             });
             $isLiveFeed = true;

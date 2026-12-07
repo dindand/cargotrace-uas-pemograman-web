@@ -106,7 +106,7 @@ class ExternalApiService
      */
     public function getLiveMaritimeNews(bool $forceRefresh = false): array
     {
-        $cacheKey = 'live_maritime_news_v2';
+        $cacheKey = 'live_maritime_news_v3';
         if ($forceRefresh) {
             Cache::forget($cacheKey);
         }
@@ -193,6 +193,11 @@ class ExternalApiService
                             $cleanDesc = $title;
                         }
 
+                        $pubTs = $pubDate ? strtotime($pubDate) : time();
+                        if (!$pubTs) {
+                            $pubTs = time();
+                        }
+
                         $articles[] = [
                             'title' => $title,
                             'url' => $link,
@@ -201,7 +206,7 @@ class ExternalApiService
                             'image' => $image,
                             'content_preview' => mb_strimwidth($cleanDesc, 0, 240, '...'),
                             'full_content' => $cleanDesc,
-                            'published_at' => $pubDate ? \Carbon\Carbon::parse($pubDate) : now(),
+                            'published_ts' => $pubTs,
                             'is_live' => true,
                         ];
                         $count++;
@@ -211,7 +216,7 @@ class ExternalApiService
                 }
             }
 
-            usort($articles, fn ($a, $b) => $b['published_at']->timestamp <=> $a['published_at']->timestamp);
+            usort($articles, fn ($a, $b) => $b['published_ts'] <=> $a['published_ts']);
 
             return $articles;
         });

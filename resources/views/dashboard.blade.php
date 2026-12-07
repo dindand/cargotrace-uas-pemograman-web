@@ -209,8 +209,8 @@
             </div>
         </div>
 
-        <!-- The Map Canvas -->
-        <div class="relative w-full rounded-2xl overflow-hidden border border-emerald-200" style="height: 520px;">
+        <!-- The Map Canvas (isolated stacking context so Leaflet never overlaps header/sidebar/modals) -->
+        <div class="relative z-0 isolate w-full rounded-2xl overflow-hidden border border-emerald-200" style="height: 520px; isolation: isolate;">
             <div id="fleetMap" style="height: 520px; width: 100%; z-index: 1;"></div>
 
             <!-- 4 Map Layer Type Switcher -->

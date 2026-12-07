@@ -147,7 +147,7 @@
                     </span>
                 </div>
 
-                <div class="w-full rounded-2xl overflow-hidden border border-cyan-500/20 dark-osm-tiles" id="singleShipmentMap" style="height: 340px; width: 100%;"></div>
+                <div class="relative z-0 isolate w-full rounded-2xl overflow-hidden border border-emerald-200" id="singleShipmentMap" style="height: 340px; width: 100%; isolation: isolate;"></div>
             </div>
 
             <!-- Historical Tracking Timeline (Slide 7) -->

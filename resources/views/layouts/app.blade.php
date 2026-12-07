@@ -164,7 +164,7 @@
 <body class="h-full text-slate-800 flex flex-col bg-slate-100 min-h-screen">
 
     <!-- TOP HEADER WITH REAL-TIME INTELLIGENCE TICKER (EMERALD, GRAY & WHITE) -->
-    <header class="w-full bg-white/95 border-b border-slate-200 backdrop-blur-md px-4 sm:px-6 py-3 sticky top-0 z-40 flex items-center justify-between shadow-xs">
+    <header class="w-full bg-white/95 border-b border-slate-200 backdrop-blur-md px-4 sm:px-6 py-3 sticky top-0 z-[1050] flex items-center justify-between shadow-xs">
         
         <!-- Left: Brand & Mobile Menu Toggle -->
         <div class="flex items-center gap-4">
@@ -271,7 +271,7 @@
     <div class="flex-1 flex overflow-hidden">
         
         <!-- SIDEBAR NAVIGATION (EMERALD, GRAY & WHITE) -->
-        <aside id="app-sidebar" class="w-64 bg-gradient-to-b from-emerald-900 via-emerald-900 to-slate-900 border-r border-slate-200/20 flex flex-col justify-between p-4 z-30 transition-transform duration-300 lg:translate-x-0 -translate-x-full fixed lg:static inset-y-0 left-0 top-[65px] lg:top-0 text-white">
+        <aside id="app-sidebar" class="w-64 bg-gradient-to-b from-emerald-900 via-emerald-900 to-slate-900 border-r border-slate-200/20 flex flex-col justify-between p-4 z-[1040] transition-transform duration-300 lg:translate-x-0 -translate-x-full fixed lg:static inset-y-0 left-0 top-[65px] lg:top-0 text-white">
             <div class="space-y-6">
                 <!-- Navigation Section -->
                 <div>

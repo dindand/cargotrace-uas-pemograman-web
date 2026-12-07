@@ -42,7 +42,7 @@
             <span class="text-[11px] text-slate-400 mono-font">{{ $ports->count() }} Verified Terminals</span>
         </div>
 
-        <div class="w-full rounded-2xl overflow-hidden border border-cyan-500/20 dark-osm-tiles" id="portsMap" style="height: 360px; width: 100%;"></div>
+        <div class="relative z-0 isolate w-full rounded-2xl overflow-hidden border border-emerald-200" id="portsMap" style="height: 360px; width: 100%; isolation: isolate;"></div>
     </div>
 
     <!-- PORTS DATA TABLE -->
