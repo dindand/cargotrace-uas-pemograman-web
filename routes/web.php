@@ -1,8 +1,9 @@
 <?php
 
-use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IntelligenceController;
 use App\Http\Controllers\PortController;
@@ -39,20 +40,33 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/shipments/{shipment}/exceptions', [ShipmentController::class, 'addException'])->name('shipments.exceptions.store');
     Route::post('/exceptions/{exception}/resolve', [ShipmentController::class, 'resolveException'])->name('shipments.exceptions.resolve');
 
-    // Risk Intelligence & News Sentiment
-    Route::get('/intelligence/risk', [IntelligenceController::class, 'risk'])->name('intelligence.risk');
-    Route::get('/intelligence/news', [IntelligenceController::class, 'news'])->name('intelligence.news');
-    Route::post('/intelligence/sentiment/test', [IntelligenceController::class, 'testSentiment'])->name('intelligence.sentiment.test');
+    // Risk Intelligence & News Sentiment (Staff & Admin)
+    Route::middleware(['role:staff,admin'])->group(function () {
+        Route::get('/intelligence/risk', [IntelligenceController::class, 'risk'])->name('intelligence.risk');
+        Route::get('/intelligence/news', [IntelligenceController::class, 'news'])->name('intelligence.news');
+        Route::post('/intelligence/sentiment/test', [IntelligenceController::class, 'testSentiment'])->name('intelligence.sentiment.test');
+
+        // Simulation Suite (QA & Oral Exam Demo)
+        Route::get('/simulator', [SimulatorController::class, 'index'])->name('simulator.index');
+        Route::post('/simulator/delay', [SimulatorController::class, 'triggerDelay'])->name('simulator.delay');
+        Route::post('/simulator/waypoint', [SimulatorController::class, 'advanceWaypoint'])->name('simulator.waypoint');
+        Route::post('/simulator/threshold', [SimulatorController::class, 'updateThreshold'])->name('simulator.threshold');
+    });
 
     // World Ports Explorer
     Route::get('/ports', [PortController::class, 'index'])->name('ports.index');
 
-    // Simulation Suite (QA & Oral Exam Demo)
-    Route::get('/simulator', [SimulatorController::class, 'index'])->name('simulator.index');
-    Route::post('/simulator/delay', [SimulatorController::class, 'triggerDelay'])->name('simulator.delay');
-    Route::post('/simulator/waypoint', [SimulatorController::class, 'advanceWaypoint'])->name('simulator.waypoint');
-    Route::post('/simulator/threshold', [SimulatorController::class, 'updateThreshold'])->name('simulator.threshold');
+    // Administrator Only Routes
+    Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/audit', [AuditController::class, 'index'])->name('audit');
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
+        Route::patch('/users/{user}/role', [AdminController::class, 'updateUserRole'])->name('users.role');
+        Route::get('/master', [AdminController::class, 'master'])->name('master');
+        Route::post('/carriers', [AdminController::class, 'storeCarrier'])->name('carriers.store');
+        Route::post('/locations', [AdminController::class, 'storeLocation'])->name('locations.store');
+    });
 
-    // Administrator Audit Trails
-    Route::get('/admin/audit', [AuditController::class, 'index'])->name('admin.audit')->middleware('role:admin');
+    // CargoTrace Smart Assistant Chatbot
+    Route::post('/chatbot/ask', [ChatbotController::class, 'ask'])->name('chatbot.ask');
 });
