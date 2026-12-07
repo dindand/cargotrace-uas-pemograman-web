@@ -68,8 +68,10 @@ class IntelligenceController extends Controller
 
         if (!empty($liveRaw)) {
             $allItems = collect($liveRaw)->map(function ($item) {
-                $analysis = $this->sentimentService->analyze($item['title'] . ' ' . $item['full_content']);
+                $text = $item['title'] . ' ' . $item['full_content'];
+                $analysis = $this->sentimentService->analyze($text);
                 $item['sentiment'] = $analysis['sentiment'] ?? 'Neutral';
+                $item['decision_note'] = $this->buildDecisionNote($text, $item['sentiment']);
                 return (object) $item;
             });
             $isLiveFeed = true;
@@ -79,6 +81,7 @@ class IntelligenceController extends Controller
                 $a->is_live = false;
                 $a->image = null;
                 $a->full_content = $a->content_preview;
+                $a->decision_note = $this->buildDecisionNote($a->title . ' ' . $a->content_preview, $a->sentiment);
                 return $a;
             });
             $isLiveFeed = false;
@@ -109,5 +112,25 @@ class IntelligenceController extends Controller
         $result = $this->sentimentService->analyze($validated['text']);
 
         return response()->json($result);
+    }
+
+    private function buildDecisionNote(string $text, string $sentiment): string
+    {
+        $t = mb_strtolower($text);
+
+        if (str_contains($t, 'squeeze') || str_contains($t, 'delay') || str_contains($t, 'congestion') || str_contains($t, 'strike') || str_contains($t, 'attack') || str_contains($t, 'hormuz') || str_contains($t, 'red sea')) {
+            return 'Pertimbangan: Ada potensi hambatan jalur atau kepadatan pengiriman. Disarankan booking armada lebih awal, tambah cadangan waktu 2–4 hari, atau siapkan jalur alternatif.';
+        }
+        if (str_contains($t, 'tariff') || str_contains($t, 'bea') || str_contains($t, 'pajak') || str_contains($t, 'inflation') || str_contains($t, 'kurs') || str_contains($t, 'rupiah') || str_contains($t, 'harga')) {
+            return 'Pertimbangan: Berpengaruh pada biaya ekspor–impor & nilai tukar. Tinjau ulang estimasi bea masuk, ongkos kirim, dan margin harga barang sebelum kirim.';
+        }
+        if ($sentiment === 'Positive' || str_contains($t, 'growth') || str_contains($t, 'orderbook') || str_contains($t, 'swells') || str_contains($t, 'deal') || str_contains($t, 'ekspor') || str_contains($t, 'naik')) {
+            return 'Pertimbangan: Peluang bagus untuk kelancaran distribusi & kapasitas armada. Momen tepat untuk negosiasi tarif pengiriman atau menambah volume ekspor–impor.';
+        }
+        if ($sentiment === 'Negative') {
+            return 'Pertimbangan: Waspadai risiko gangguan rantai pasok. Pantau status kapal/pesawat lebih sering dan siapkan opsi carrier cadangan.';
+        }
+
+        return 'Pertimbangan: Informasi pasar terkini untuk referensi penjadwalan pengiriman dan perencanaan stok ekspor–impor Anda.';
     }
 }

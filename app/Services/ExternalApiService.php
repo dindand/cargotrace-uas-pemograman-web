@@ -102,11 +102,11 @@ class ExternalApiService
     }
 
     /**
-     * Fetch real-time maritime, export-import & economy news from live RSS feeds.
+     * Fetch real-time maritime, supply-chain & economy news with real article photos.
      */
     public function getLiveMaritimeNews(bool $forceRefresh = false): array
     {
-        $cacheKey = 'live_maritime_news_v1';
+        $cacheKey = 'live_maritime_news_v2';
         if ($forceRefresh) {
             Cache::forget($cacheKey);
         }
@@ -114,19 +114,19 @@ class ExternalApiService
         return Cache::remember($cacheKey, 900, function () {
             $feeds = [
                 [
+                    'url' => 'https://splash247.com/feed/',
+                    'category' => 'shipping',
+                    'source' => 'Splash247 Maritime',
+                ],
+                [
+                    'url' => 'https://www.supplychaindive.com/feeds/news/',
+                    'category' => 'logistics',
+                    'source' => 'Supply Chain Dive',
+                ],
+                [
                     'url' => 'https://www.antaranews.com/rss/ekonomi.xml',
                     'category' => 'economy',
-                    'source' => 'ANTARA Ekonomi (Live)',
-                ],
-                [
-                    'url' => 'https://gcaptain.com/feed/',
-                    'category' => 'shipping',
-                    'source' => 'gCaptain Maritime (Live)',
-                ],
-                [
-                    'url' => 'https://www.cnbc.com/id/100003114/device/rss/rss.html',
-                    'category' => 'logistics',
-                    'source' => 'CNBC Global Trade (Live)',
+                    'source' => 'ANTARA Ekonomi',
                 ],
             ];
 
@@ -135,7 +135,7 @@ class ExternalApiService
             foreach ($feeds as $feed) {
                 try {
                     $response = Http::timeout(6)
-                        ->withHeaders(['User-Agent' => 'CargoTrace/1.0'])
+                        ->withHeaders(['User-Agent' => 'Mozilla/5.0 CargoTrace/1.0'])
                         ->get($feed['url']);
 
                     if (!$response->successful()) {
@@ -158,7 +158,7 @@ class ExternalApiService
                         $rawDesc = (string) $item->description;
                         $pubDate = (string) $item->pubDate;
 
-                        // Extract image from enclosure, media:content, or <img> inside description
+                        // Extract real image from enclosure, media:content, media:thumbnail, or <img>
                         $image = null;
                         if (isset($item->enclosure['url'])) {
                             $image = (string) $item->enclosure['url'];
@@ -171,9 +171,20 @@ class ExternalApiService
                                     $image = (string) $attrs['url'];
                                 }
                             }
+                            if (!$image && isset($media->thumbnail)) {
+                                $attrs = $media->thumbnail->attributes();
+                                if (isset($attrs['url'])) {
+                                    $image = (string) $attrs['url'];
+                                }
+                            }
                         }
                         if (!$image && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawDesc, $m)) {
                             $image = $m[1];
+                        }
+
+                        // Skip items without a real article image
+                        if (!$image) {
+                            continue;
                         }
 
                         $cleanDesc = trim(html_entity_decode(strip_tags($rawDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
@@ -188,7 +199,7 @@ class ExternalApiService
                             'category' => $feed['category'],
                             'source' => $feed['source'],
                             'image' => $image,
-                            'content_preview' => mb_strimwidth($cleanDesc, 0, 260, '...'),
+                            'content_preview' => mb_strimwidth($cleanDesc, 0, 240, '...'),
                             'full_content' => $cleanDesc,
                             'published_at' => $pubDate ? \Carbon\Carbon::parse($pubDate) : now(),
                             'is_live' => true,
@@ -200,7 +211,6 @@ class ExternalApiService
                 }
             }
 
-            // Sort newest first
             usort($articles, fn ($a, $b) => $b['published_at']->timestamp <=> $a['published_at']->timestamp);
 
             return $articles;

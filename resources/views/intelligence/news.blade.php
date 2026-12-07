@@ -78,11 +78,11 @@
                     : asset('images/cargotrace_login_hd.jpg');
                 $coverImg = !empty($a->image) ? $a->image : $fallbackImg;
                 $impactLabel = $isNeg ? 'Penghambat / Risiko' : ($isPos ? 'Menguntungkan / Peluang' : 'Info Netral');
-                $impactExplain = $isNeg
+                $impactExplain = $a->decision_note ?? ($isNeg
                     ? 'Berita ini berpotensi menghambat jadwal pengiriman (keterlambatan kapal/pesawat, kepadatan pelabuhan, atau kenaikan biaya). Disarankan menyiapkan rute cadangan dan memperketat pantauan ETA.'
                     : ($isPos
                         ? 'Berita ini berdampak positif bagi ekspor–impor: berpotensi mempercepat arus bongkar muat, menurunkan biaya operasional, atau membuka peluang pasar baru.'
-                        : 'Informasi perkembangan jalur perdagangan global yang dapat dijadikan referensi pemantauan operasional.');
+                        : 'Informasi perkembangan jalur perdagangan global yang dapat dijadikan referensi pemantauan operasional.'));
             @endphp
             <div onclick="openNewsModal(this)"
                 data-title="{{ $a->title }}"
@@ -119,13 +119,16 @@
                     </div>
 
                     <!-- News Body -->
-                    <div class="p-4 space-y-2">
+                    <div class="p-4 space-y-2.5">
                         <h4 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2 group-hover:text-emerald-700 transition-colors">
                             {{ $a->title }}
                         </h4>
-                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">
                             {{ $a->content_preview }}
                         </p>
+                        <div class="p-2.5 rounded-xl text-[11px] leading-snug border {{ $isNeg ? 'bg-rose-50/80 border-rose-200 text-rose-900' : ($isPos ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700') }}">
+                            {{ $impactExplain }}
+                        </div>
                     </div>
                 </div>
 
