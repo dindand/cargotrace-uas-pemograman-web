@@ -40,10 +40,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/shipments/{shipment}/exceptions', [ShipmentController::class, 'addException'])->name('shipments.exceptions.store');
     Route::post('/exceptions/{exception}/resolve', [ShipmentController::class, 'resolveException'])->name('shipments.exceptions.resolve');
 
-    // Risk Intelligence & News Sentiment (Staff & Admin)
+    // News Intelligence (Accessible to all logged-in roles)
+    Route::get('/intelligence/news', [IntelligenceController::class, 'news'])->name('intelligence.news');
+
+    // Risk Intelligence & Sentiment Test (Staff & Admin)
     Route::middleware(['role:staff,admin'])->group(function () {
         Route::get('/intelligence/risk', [IntelligenceController::class, 'risk'])->name('intelligence.risk');
-        Route::get('/intelligence/news', [IntelligenceController::class, 'news'])->name('intelligence.news');
         Route::post('/intelligence/sentiment/test', [IntelligenceController::class, 'testSentiment'])->name('intelligence.sentiment.test');
 
         // Simulation Suite (QA & Oral Exam Demo)

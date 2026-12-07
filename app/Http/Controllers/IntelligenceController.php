@@ -60,18 +60,23 @@ class IntelligenceController extends Controller
     public function news(Request $request)
     {
         $category = $request->query('category', 'ALL');
+        $impact = $request->query('impact', 'ALL');
         $query = NewsArticle::orderBy('published_at', 'desc');
 
         if ($category !== 'ALL') {
             $query->where('category', $category);
         }
 
-        $articles = $query->paginate(8)->withQueryString();
+        if ($impact !== 'ALL') {
+            $query->where('sentiment', $impact);
+        }
+
+        $articles = $query->paginate(9)->withQueryString();
 
         $positiveWords = PositiveWord::pluck('word')->toArray();
         $negativeWords = NegativeWord::pluck('word')->toArray();
 
-        return view('intelligence.news', compact('articles', 'positiveWords', 'negativeWords', 'category'));
+        return view('intelligence.news', compact('articles', 'positiveWords', 'negativeWords', 'category', 'impact'));
     }
 
     public function testSentiment(Request $request)
