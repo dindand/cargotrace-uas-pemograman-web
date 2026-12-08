@@ -27,7 +27,7 @@ set_env "APP_DEBUG" "${APP_DEBUG:-false}"
 set_env "SESSION_DRIVER" "${SESSION_DRIVER:-database}"
 set_env "CACHE_STORE" "${CACHE_STORE:-database}"
 
-# Auto-detect Railway MySQL / Postgres / fallback to SQLite so first deploy never fails
+# Auto-detect Railway MySQL / Render TiDB Cloud / Postgres / fallback to SQLite
 if [ -n "${MYSQLHOST}" ] || [ -n "${MYSQL_HOST}" ]; then
     set_env "DB_CONNECTION" "mysql"
     set_env "DB_HOST" "${MYSQLHOST:-$MYSQL_HOST}"
@@ -35,6 +35,19 @@ if [ -n "${MYSQLHOST}" ] || [ -n "${MYSQL_HOST}" ]; then
     set_env "DB_DATABASE" "${MYSQLDATABASE:-${MYSQL_DATABASE:-railway}}"
     set_env "DB_USERNAME" "${MYSQLUSER:-${MYSQL_USER:-root}}"
     set_env "DB_PASSWORD" "${MYSQLPASSWORD:-${MYSQL_PASSWORD:-}}"
+elif [ -n "${DB_HOST}" ] && [ "${DB_HOST}" != "127.0.0.1" ]; then
+    set_env "DB_CONNECTION" "${DB_CONNECTION:-mysql}"
+    set_env "DB_HOST" "${DB_HOST}"
+    set_env "DB_PORT" "${DB_PORT:-3306}"
+    set_env "DB_DATABASE" "${DB_DATABASE:-cargotrace_db}"
+    set_env "DB_USERNAME" "${DB_USERNAME:-root}"
+    set_env "DB_PASSWORD" "${DB_PASSWORD:-}"
+    # Auto-enable SSL CA for TiDB Cloud (port 4000 or tidbcloud.com)
+    if [ "${DB_PORT:-}" = "4000" ] || echo "${DB_HOST}" | grep -q "tidbcloud"; then
+        set_env "MYSQL_ATTR_SSL_CA" "${MYSQL_ATTR_SSL_CA:-/etc/ssl/certs/ca-certificates.crt}"
+    elif [ -n "${MYSQL_ATTR_SSL_CA:-}" ]; then
+        set_env "MYSQL_ATTR_SSL_CA" "${MYSQL_ATTR_SSL_CA}"
+    fi
 elif [ -n "${DATABASE_URL}" ]; then
     if echo "${DATABASE_URL}" | grep -q "^postgres"; then
         set_env "DB_CONNECTION" "pgsql"
