@@ -1,0 +1,85 @@
+================================================================================
+CARGOTRACE - MANUAL INSTALASI PROJECT (INSTALLATION GUIDE)
+Global Shipment Visibility & Supply Chain Risk Intelligence Platform
+================================================================================
+
+1. PERSYARATAN SISTEM (PREREQUISITES)
+--------------------------------------------------------------------------------
+- PHP >= 8.3 (disarankan PHP 8.4 / 8.5, tersedia di Laragon)
+- Ekstensi PHP aktif: pdo_mysql, pdo_sqlite, mbstring, openssl, xml, curl, zip, gd
+- Composer (https://getcomposer.org)
+- MySQL 8+ (via Laragon / XAMPP / TiDB Cloud)
+- Git (https://git-scm.com)
+- Web Browser modern (Chrome / Edge)
+
+
+2. LANGKAH INSTALASI DI LOKAL (LARAGON / WINDOWS)
+--------------------------------------------------------------------------------
+Langkah 1: Clone Repository dari GitHub
+  git clone https://github.com/dindand/cargotrace-uas-pemograman-web.git project_akhir
+  cd project_akhir
+
+  (Atau letakkan folder project di: C:\laragon\www\project_akhir)
+
+Langkah 2: Install Library / Dependency PHP (Laravel & Sanctum)
+  composer install
+
+Langkah 3: Salin & Atur File Environment (.env)
+  cp .env.example .env
+  php artisan key:generate
+
+Langkah 4: Konfigurasi Database MySQL di file .env
+  Buat database kosong di phpMyAdmin / HeidiSQL bernama: cargotrace_db
+  Lalu sesuaikan bagian database pada file .env:
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=cargotrace_db
+    DB_USERNAME=root
+    DB_PASSWORD=
+
+Langkah 5: Jalankan Migrasi Tabel & Pengisian Data Awal (Seeder)
+  php artisan migrate --force
+  php artisan db:seed --force
+  php artisan db:seed --class=GlobalTradeSeeder
+
+Langkah 6: Jalankan Aplikasi
+  Opsi A (Server Laravel):
+    php artisan serve
+    Buka browser ke: http://127.0.0.1:8000/login
+
+  Opsi B (Via Laragon):
+    Nyalakan Apache & MySQL di Laragon, lalu buka:
+    http://localhost/project_akhir/public/login
+
+
+3. AKUN DEMO UNTUK PENGUJIAN (3 ROLE)
+--------------------------------------------------------------------------------
+- Admin (Pengawas Sistem) : admin@cargotrace.com     | Password: password
+- Staff (Operator)        : staff@cargotrace.com     | Password: password
+- Customer (Pelanggan)    : customer@cargotrace.com  | Password: password
+
+
+4. MENJALANKAN AUTOMATED TEST (PHPUNIT)
+--------------------------------------------------------------------------------
+  php artisan test
+
+
+5. DEPLOYMENT / HOSTING ONLINE (DOCKER / RAILWAY / RENDER + TIDB CLOUD)
+--------------------------------------------------------------------------------
+Repository sudah dilengkapi Dockerfile, railway.json, dan docker/start.sh
+yang otomatis melakukan:
+  1. Konfigurasi Apache pada port dinamis ($PORT)
+  2. Pengaturan .env dan SSL CA untuk MySQL / TiDB Cloud (port 4000)
+  3. Menjalankan php artisan migrate --force dan seeder awal jika database kosong
+
+Untuk deploy di Render + TiDB Cloud:
+  1. Buat cluster gratis di TiDB Cloud (port 4000) dan catat Host, User, Password.
+  2. Buat Web Service di Render dari GitHub repo ini (Runtime: Docker).
+  3. Isi Environment Variables di Render:
+     DB_CONNECTION=mysql, DB_HOST, DB_PORT=4000, DB_DATABASE, DB_USERNAME, DB_PASSWORD.
+  4. Klik Create Web Service dan tunggu proses build selesai.
+
+================================================================================
+Repository GitHub : https://github.com/dindand/cargotrace-uas-pemograman-web
+================================================================================
