@@ -71,5 +71,10 @@ if [ "$USER_COUNT" = "0" ]; then
     php artisan db:seed --class=GlobalTradeSeeder --force
 fi
 
+# Ensure Apache (www-data) owns all writable directories AFTER artisan commands
+mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache database
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
+
 # Start Apache
 exec apache2-foreground
