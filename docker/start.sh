@@ -7,16 +7,60 @@ PORT="${PORT:-8080}"
 sed -i "s/Listen 80/Listen ${PORT}/g" /etc/apache2/ports.conf
 sed -i "s/:80/:${PORT}/g" /etc/apache2/sites-available/000-default.conf
 
+# Build .env automatically so Railway works with zero manual env setup
+if [ ! -f .env ]; then
+    cp .env.example .env || touch .env
+fi
+
+set_env() {
+    local key="$1"
+    local val="$2"
+    if grep -q "^${key}=" .env; then
+        sed -i "s|^${key}=.*|${key}=${val}|g" .env
+    else
+        echo "${key}=${val}" >> .env
+    fi
+}
+
+set_env "APP_ENV" "${APP_ENV:-production}"
+set_env "APP_DEBUG" "${APP_DEBUG:-false}"
+set_env "SESSION_DRIVER" "${SESSION_DRIVER:-database}"
+set_env "CACHE_STORE" "${CACHE_STORE:-database}"
+
+# Auto-detect Railway MySQL / Postgres / fallback to SQLite so first deploy never fails
+if [ -n "${MYSQLHOST}" ] || [ -n "${MYSQL_HOST}" ]; then
+    set_env "DB_CONNECTION" "mysql"
+    set_env "DB_HOST" "${MYSQLHOST:-$MYSQL_HOST}"
+    set_env "DB_PORT" "${MYSQLPORT:-${MYSQL_PORT:-3306}}"
+    set_env "DB_DATABASE" "${MYSQLDATABASE:-${MYSQL_DATABASE:-railway}}"
+    set_env "DB_USERNAME" "${MYSQLUSER:-${MYSQL_USER:-root}}"
+    set_env "DB_PASSWORD" "${MYSQLPASSWORD:-${MYSQL_PASSWORD:-}}"
+elif [ -n "${DATABASE_URL}" ]; then
+    if echo "${DATABASE_URL}" | grep -q "^postgres"; then
+        set_env "DB_CONNECTION" "pgsql"
+    else
+        set_env "DB_CONNECTION" "mysql"
+    fi
+    set_env "DB_URL" "${DATABASE_URL}"
+elif [ "${DB_CONNECTION:-}" != "mysql" ] && [ "${DB_CONNECTION:-}" != "pgsql" ]; then
+    mkdir -p database
+    touch database/database.sqlite
+    chown www-data:www-data database/database.sqlite
+    chmod 664 database/database.sqlite
+    set_env "DB_CONNECTION" "sqlite"
+    set_env "DB_DATABASE" "/var/www/html/database/database.sqlite"
+fi
+
+if [ -n "${APP_KEY}" ]; then
+    set_env "APP_KEY" "${APP_KEY}"
+elif ! grep -q "^APP_KEY=base64:" .env; then
+    php artisan key:generate --force
+fi
+
 # Clear stale caches
 php artisan config:clear || true
 php artisan route:clear || true
 php artisan view:clear || true
-
-# Ensure APP_KEY exists if not set via env
-if [ -z "${APP_KEY}" ] && [ ! -f .env ]; then
-    cp .env.example .env || true
-    php artisan key:generate --force || true
-fi
 
 # Run migrations and initial seed if database is empty
 php artisan migrate --force
