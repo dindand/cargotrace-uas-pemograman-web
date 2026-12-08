@@ -5,11 +5,11 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- CLEAN PAGE HEADER & QUICK ACTIONS -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <!-- CLEAN COMPACT HEADER & QUICK ACTIONS -->
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div>
             <div class="flex items-center gap-2.5">
-                <h1 class="text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-tight">
+                <h1 class="text-lg sm:text-xl font-extrabold text-emerald-950 tracking-tight">
                     @if(Auth::user()->isCustomer())
                         Portal Pelacakan Pengiriman Anda
                     @else
@@ -29,31 +29,31 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs flex-shrink-0">
-            <a href="{{ route('guide') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <a href="{{ route('guide') }}" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs whitespace-nowrap">
                 <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-600"></i>
                 <span>Panduan 3 Role</span>
             </a>
             @if(Auth::user()->isStaff())
-                <a href="{{ route('shipments.create') }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1.5 shadow-sm">
+                <a href="{{ route('shipments.create') }}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1.5 shadow-sm whitespace-nowrap">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>Buat Shipment</span>
                 </a>
-                <a href="{{ route('simulator.index') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-amber-700 font-semibold flex items-center gap-1.5 shadow-xs">
+                <a href="{{ route('simulator.index') }}" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-amber-700 font-semibold flex items-center gap-1.5 shadow-xs whitespace-nowrap">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                     <span>Simulator</span>
                 </a>
             @endif
             @if(Auth::user()->isAdmin())
-                <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+                <a href="{{ route('admin.users') }}" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs whitespace-nowrap">
                     <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Kelola User</span>
                 </a>
-                <a href="{{ route('admin.master') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+                <a href="{{ route('admin.master') }}" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs whitespace-nowrap">
                     <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Carrier & Lokasi</span>
                 </a>
-                <a href="{{ route('admin.audit') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs">
+                <a href="{{ route('admin.audit') }}" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5 shadow-xs whitespace-nowrap">
                     <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Audit Log</span>
                 </a>
@@ -61,85 +61,8 @@
         </div>
     </div>
 
-    <!-- TOP KPI SUMMARY STRIP -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
-        
-        <!-- Total Shipments -->
-        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-slate-400">
-                <span class="text-xs font-semibold uppercase tracking-wider">Total Fleet</span>
-                <div class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
-                    <i data-lucide="package" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-white mono-font">{{ $totalShipments }}</span>
-                <span class="text-[10px] text-slate-400">Active</span>
-            </div>
-        </div>
-
-        <!-- In Transit -->
-        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-slate-400">
-                <span class="text-xs font-semibold uppercase tracking-wider">In Transit</span>
-                <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
-                    <i data-lucide="navigation" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-cyan-400 mono-font">{{ $inTransitCount }}</span>
-                <span class="text-[10px] text-blue-400 flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span> Live Moving
-                </span>
-            </div>
-        </div>
-
-        <!-- Delivered -->
-        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-slate-400">
-                <span class="text-xs font-semibold uppercase tracking-wider">Delivered</span>
-                <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mono-font">{{ $deliveredCount }}</span>
-                <span class="text-[10px] text-emerald-400">Completed</span>
-            </div>
-        </div>
-
-        <!-- Delayed -->
-        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-slate-400">
-                <span class="text-xs font-semibold uppercase tracking-wider">Delayed</span>
-                <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center">
-                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-rose-400 mono-font">{{ $delayedCount }}</span>
-                <span class="text-[10px] text-rose-400 font-semibold">{{ $openExceptionsCount }} Exceptions</span>
-            </div>
-        </div>
-
-        <!-- On-Time Rate KPI -->
-        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
-            <div class="flex items-center justify-between text-slate-400">
-                <span class="text-xs font-semibold uppercase tracking-wider">On-Time Rate</span>
-                <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                    <i data-lucide="percent" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-extrabold text-white mono-font">{{ $onTimeRate }}%</span>
-                <span class="text-[10px] text-amber-300">Target > 90%</span>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- RADAR MAP & FILTER SECTION -->
-    <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+    <!-- RADAR MAP & FILTER SECTION (AT THE TOP FOR MONITORING) -->
+    <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
         
         <!-- Header Controls & Filters -->
         <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
@@ -250,6 +173,81 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
                     <span class="text-amber-700 font-semibold">Terlambat / Delay</span>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI SUMMARY STRIP (RIGHT BELOW THE MAP) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+        <!-- Total Shipments -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-semibold uppercase tracking-wider">Total Fleet</span>
+                <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="package" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-white mono-font">{{ $totalShipments }}</span>
+                <span class="text-[10px] text-slate-400">Active</span>
+            </div>
+        </div>
+
+        <!-- In Transit -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-semibold uppercase tracking-wider">In Transit</span>
+                <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="navigation" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-blue-600 mono-font">{{ $inTransitCount }}</span>
+                <span class="text-[10px] text-blue-600 flex items-center gap-1 font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span> Live Moving
+                </span>
+            </div>
+        </div>
+
+        <!-- Delivered -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-semibold uppercase tracking-wider">Delivered</span>
+                <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mono-font">{{ $deliveredCount }}</span>
+                <span class="text-[10px] text-emerald-600 font-semibold">Completed</span>
+            </div>
+        </div>
+
+        <!-- Delayed -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-semibold uppercase tracking-wider">Delayed</span>
+                <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-rose-600 mono-font">{{ $delayedCount }}</span>
+                <span class="text-[10px] text-rose-600 font-semibold">{{ $openExceptionsCount }} Exceptions</span>
+            </div>
+        </div>
+
+        <!-- On-Time Rate KPI -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
+            <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-semibold uppercase tracking-wider">On-Time Rate</span>
+                <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="percent" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-white mono-font">{{ $onTimeRate }}%</span>
+                <span class="text-[10px] text-amber-600 font-semibold">Target > 90%</span>
             </div>
         </div>
     </div>
