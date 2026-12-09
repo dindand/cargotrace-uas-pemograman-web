@@ -227,8 +227,13 @@
             </div>
         </div>
 
-        <!-- Right: Quick Role Switcher & User Profile -->
-        <div class="flex items-center gap-3">
+        <!-- Right: Language Switcher, Quick Role Switcher & User Profile -->
+        <div class="flex items-center gap-2.5">
+            <!-- Language Switcher (Auto System + Manual ID/EN) -->
+            <div class="inline-flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-lg p-0.5 text-[10px]">
+                <button type="button" onclick="window.CargoTraceI18n.setLang('id')" class="lang-btn-id px-2 py-0.5 rounded-md">ID</button>
+                <button type="button" onclick="window.CargoTraceI18n.setLang('en')" class="lang-btn-en px-2 py-0.5 rounded-md">EN</button>
+            </div>
             @auth
                 <!-- Quick Role Switcher for Easy Understanding & Demo -->
                 <div class="hidden xl:flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-xl p-1 text-[10px] font-bold">
@@ -476,6 +481,7 @@
     </div>
 
     <!-- GLOBAL SCRIPTS -->
+    <script src="{{ asset('js/cargotrace-i18n.js') }}"></script>
     <script>
         lucide.createIcons();
 

@@ -77,8 +77,14 @@
     <!-- CLEAN HD EMERALD & GOLD BACKGROUND -->
     <div class="pointer-events-none fixed inset-0 z-0 hd-bg-layer"></div>
 
-    <!-- TOP BAR: LIVE INTELLIGENCE TICKER (MATCHING REFERENCE TOP-RIGHT PILL) -->
-    <header class="w-full px-6 sm:px-10 pt-4 pb-1 flex items-center justify-end z-20">
+    <!-- TOP BAR: LIVE INTELLIGENCE TICKER + LANGUAGE SWITCHER -->
+    <header class="w-full px-6 sm:px-10 pt-4 pb-1 flex items-center justify-end gap-3 z-20">
+        <!-- Language Switcher (Auto System + Manual ID/EN) -->
+        <div class="inline-flex items-center gap-1 bg-[#031c14]/95 backdrop-blur-md border border-[#f6c453]/35 p-1 rounded-xl text-[11px] shadow-xl">
+            <button type="button" onclick="window.CargoTraceI18n.setLang('id')" class="lang-btn-id px-2 py-0.5 rounded-md">ID</button>
+            <button type="button" onclick="window.CargoTraceI18n.setLang('en')" class="lang-btn-en px-2 py-0.5 rounded-md">EN</button>
+        </div>
+
         <div class="inline-flex flex-wrap items-center gap-4 sm:gap-6 bg-[#031c14]/95 backdrop-blur-md border border-[#f6c453]/35 px-5 py-2.5 rounded-2xl shadow-xl">
             <!-- UTC Clock -->
             <div class="flex items-center gap-2.5">
@@ -340,6 +346,7 @@
         </div>
     </footer>
 
+    <script src="{{ asset('js/cargotrace-i18n.js') }}"></script>
     <script>
         lucide.createIcons();
 
