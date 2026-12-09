@@ -157,15 +157,15 @@
                 </div>
                 <div class="pt-1 border-t border-emerald-100 space-y-1 text-[10px] text-slate-600">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="inline-flex items-center gap-1"><i data-lucide="ship" class="w-3 h-3 text-emerald-700"></i> Kapal Laut</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold text-blue-700"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Kapal Laut</span>
                         <span class="text-slate-400">Garis Solid</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span class="inline-flex items-center gap-1"><i data-lucide="plane" class="w-3 h-3 text-emerald-700"></i> Pesawat</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold text-violet-700"><span class="w-2.5 h-2.5 rounded-full bg-violet-600 inline-block"></span> Pesawat</span>
                         <span class="text-slate-400">Garis Titik</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span class="inline-flex items-center gap-1"><i data-lucide="truck" class="w-3 h-3 text-emerald-700"></i> Darat</span>
+                        <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> Darat</span>
                         <span class="text-slate-400">Garis Putus</span>
                     </div>
                 </div>
@@ -560,13 +560,17 @@
         animationTimer = setInterval(updateRealTimePositions, 5000);
     }
 
+    function getVehicleColor(mode, isCustom) {
+        if (isCustom) return { bg: '#dc2626', shadow: 'rgba(220,38,38,0.45)' }; // Merah: Buatan/Dummy
+        if (mode === 'SEA') return { bg: '#2563eb', shadow: 'rgba(37,99,235,0.45)' }; // Biru: Kapal
+        if (mode === 'AIR') return { bg: '#7c3aed', shadow: 'rgba(124,58,237,0.45)' }; // Ungu: Pesawat
+        return { bg: '#059669', shadow: 'rgba(5,150,105,0.45)' }; // Hijau Emerald: Darat
+    }
+
     function createCustomIcon(point) {
         const isCustom = Boolean(point.is_simulation);
         const svgIcon = window.CargoTraceRouting.getModeSvg(point.mode, 17);
-
-        // Merah untuk data buatan/dummy, Biru untuk pemantauan asli sistem
-        const bgHex = isCustom ? '#dc2626' : '#2563eb';
-        const shadowColor = isCustom ? 'rgba(220,38,38,0.45)' : 'rgba(37,99,235,0.45)';
+        const { bg: bgHex, shadow: shadowColor } = getVehicleColor(point.mode, isCustom);
 
         const delayBadge = point.is_delayed
             ? '<span style="position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:#f59e0b;color:#0f172a;font-size:9px;font-weight:900;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;">!</span>'
@@ -607,7 +611,7 @@
 
         filtered.forEach(p => {
             const isCustom = Boolean(p.is_simulation);
-            const routeColor = isCustom ? '#ef4444' : '#38bdf8';
+            const routeColor = getVehicleColor(p.mode, isCustom).bg;
             const dashPattern = p.mode === 'SEA' ? null : (p.mode === 'AIR' ? '3, 7' : '10, 5');
             const lineWeight = p.mode === 'AIR' ? 2 : 2.5;
 
