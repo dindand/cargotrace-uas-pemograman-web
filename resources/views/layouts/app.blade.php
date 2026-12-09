@@ -43,16 +43,16 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8f4ea;
+            background-color: #faf6ed;
             color: #1e293b;
         }
         .mono-font {
             font-family: 'JetBrains Mono', monospace;
         }
         .glass-panel {
-            background: #fffdf8;
-            border: 1px solid #e7dec8;
-            box-shadow: 0 6px 20px rgba(6, 78, 59, 0.06);
+            background: #ffffff;
+            border: 1px solid #e6dcc3;
+            box-shadow: 0 6px 20px rgba(45, 106, 79, 0.06);
         }
         /* Unified Emerald & White contrast mapping for main workspace cards */
         main .glass-panel .text-white,
@@ -192,37 +192,37 @@
             </a>
         </div>
 
-        <!-- Center: Real-time Intelligence Ticker -->
-        <div class="hidden md:flex items-center gap-5 bg-[#032419] text-white border border-amber-400/45 px-4 py-1.5 rounded-xl text-xs shadow-sm">
+        <!-- Center: Real-time Intelligence Ticker (Soft Green, Gold & Cream) -->
+        <div class="hidden md:flex items-center gap-5 bg-[#f3faf6] text-emerald-950 border border-amber-300/70 px-4 py-1.5 rounded-xl text-xs shadow-xs">
             <!-- UTC Clock -->
             <div class="flex items-center gap-2">
-                <i data-lucide="clock" class="w-4 h-4 text-[#f6c453]"></i>
+                <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
                 <div>
-                    <span class="mono-font font-bold text-white" id="header-utc-clock">UTC --:--:--</span>
-                    <span class="text-[10px] text-emerald-200/80 ml-1" id="header-utc-date">--- --, ----</span>
+                    <span class="mono-font font-bold text-emerald-950" id="header-utc-clock">UTC --:--:--</span>
+                    <span class="text-[10px] text-slate-500 ml-1" id="header-utc-date">--- --, ----</span>
                 </div>
             </div>
 
-            <div class="h-4 w-[1px] bg-emerald-700"></div>
+            <div class="h-4 w-[1px] bg-emerald-200"></div>
 
             <!-- Singapore Hub Weather (Live API) -->
             <div class="flex items-center gap-2">
-                <i data-lucide="sun-medium" class="w-4 h-4 text-[#f6c453]"></i>
+                <i data-lucide="sun-medium" class="w-4 h-4 text-amber-600"></i>
                 <div>
-                    <span class="mono-font font-bold text-white">{{ $headerTemp ?? 28 }}°C</span>
-                    <span class="text-[10px] text-emerald-200/80 ml-1">Singapore</span>
+                    <span class="mono-font font-bold text-emerald-950">{{ $headerTemp ?? 28 }}°C</span>
+                    <span class="text-[10px] text-slate-500 ml-1">Singapore</span>
                 </div>
             </div>
 
-            <div class="h-4 w-[1px] bg-emerald-700"></div>
+            <div class="h-4 w-[1px] bg-emerald-200"></div>
 
             <!-- Currency USD/IDR (Live API) -->
             <div class="flex items-center gap-2">
-                <i data-lucide="arrow-left-right" class="w-4 h-4 text-[#f6c453]"></i>
+                <i data-lucide="arrow-left-right" class="w-4 h-4 text-amber-600"></i>
                 <div>
-                    <span class="text-[10px] text-emerald-200/80">USD/IDR</span>
-                    <span class="mono-font font-bold text-white ml-1">Rp {{ number_format($headerIdrRate ?? 16602, 0, ',', '.') }}</span>
-                    <span class="text-[10px] text-[#f6c453] bg-amber-400/15 px-1.5 py-0.5 rounded border border-amber-400/30 ml-1 font-semibold">LIVE</span>
+                    <span class="text-[10px] text-slate-500">USD/IDR</span>
+                    <span class="mono-font font-bold text-emerald-950 ml-1">Rp {{ number_format($headerIdrRate ?? 16602, 0, ',', '.') }}</span>
+                    <span class="text-[10px] text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300 ml-1 font-semibold">LIVE</span>
                 </div>
             </div>
         </div>
@@ -275,8 +275,8 @@
     <!-- BODY WRAPPER (SIDEBAR + MAIN CONTENT) -->
     <div class="flex-1 flex overflow-hidden">
         
-        <!-- SIDEBAR NAVIGATION (DEEP EMERALD, GOLD & CREAM) -->
-        <aside id="app-sidebar" class="w-64 bg-gradient-to-b from-[#032419] via-[#042d20] to-[#021a12] border-r border-amber-400/30 flex flex-col justify-between p-4 z-[1040] transition-transform duration-300 lg:translate-x-0 -translate-x-full fixed lg:static inset-y-0 left-0 top-[65px] lg:top-0 text-white">
+        <!-- SIDEBAR NAVIGATION (SOFT GREEN, GOLD, CREAM & WHITE) -->
+        <aside id="app-sidebar" class="w-64 bg-gradient-to-b from-[#235347] via-[#2d6a4f] to-[#1b4332] border-r border-amber-300/40 flex flex-col justify-between p-4 z-[1040] transition-transform duration-300 lg:translate-x-0 -translate-x-full fixed lg:static inset-y-0 left-0 top-[65px] lg:top-0 text-white">
             <div class="space-y-6">
                 <!-- Navigation Section -->
                 <div>
@@ -394,7 +394,7 @@
         </aside>
 
         <!-- MAIN VIEW CONTAINER (CREAM) -->
-        <main class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 bg-[#f8f4ea] text-slate-800">
+        <main class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 bg-[#faf6ed] text-slate-800">
             <!-- Toast / Flash Notification -->
             @if(session('success'))
                 <div class="mb-5 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
