@@ -424,11 +424,12 @@
     const map = L.map('fleetMap', {
         zoomControl: true,
         attributionControl: true,
-        minZoom: 2,
-        maxBounds: [[-85, -180], [85, 180]],
+        minZoom: 2.25,
+        zoomSnap: 0.25,
+        maxBounds: [[-80, -179], [80, 179]],
         maxBoundsViscosity: 1.0,
         worldCopyJump: false
-    }).setView([15.0, 65.0], 2);
+    }).setView([15.0, 65.0], 2.25);
 
     // 4 Reliable Map Tile Providers (Verified 200 OK, zero CartoDB block)
     const tileLayers = {
