@@ -138,8 +138,8 @@
 
             <!-- 4 Map Layer Type Switcher -->
             <div class="absolute top-3 right-3 z-[1000] flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur-md border border-emerald-200 p-1 rounded-xl text-[10px] font-bold shadow-md">
-                <button type="button" onclick="setMapTheme('light')" id="theme-light-btn" class="map-theme-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white">Peta Bersih</button>
-                <button type="button" onclick="setMapTheme('standard')" id="theme-standard-btn" class="map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Standar OSM</button>
+                <button type="button" onclick="setMapTheme('light')" id="theme-light-btn" class="map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Peta Bersih</button>
+                <button type="button" onclick="setMapTheme('standard')" id="theme-standard-btn" class="map-theme-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white">Standar OSM</button>
                 <button type="button" onclick="setMapTheme('satellite')" id="theme-satellite-btn" class="map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Satelit</button>
                 <button type="button" onclick="setMapTheme('dark')" id="theme-dark-btn" class="map-theme-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-emerald-800">Mode Gelap</button>
             </div>
@@ -433,11 +433,12 @@
 
     // 4 Reliable Map Tile Providers (Verified 200 OK, zero CartoDB block)
     const tileLayers = {
-        light: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 16,
+        light: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
             noWrap: true,
+            className: 'opacity-90 saturate-50 brightness-105',
             bounds: [[-85, -180], [85, 180]],
-            attribution: 'Tiles &copy; Esri'
+            attribution: '&copy; OpenStreetMap contributors'
         }),
         standard: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
@@ -451,15 +452,16 @@
             bounds: [[-85, -180], [85, 180]],
             attribution: 'Tiles &copy; Esri'
         }),
-        dark: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 16,
+        dark: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
             noWrap: true,
+            className: 'invert hue-rotate-180 brightness-95 contrast-90',
             bounds: [[-85, -180], [85, 180]],
-            attribution: 'Tiles &copy; Esri'
+            attribution: '&copy; OpenStreetMap contributors'
         })
     };
 
-    let activeTileLayer = tileLayers.light.addTo(map);
+    let activeTileLayer = tileLayers.standard.addTo(map);
 
     setTimeout(() => map.invalidateSize(), 300);
 
@@ -562,23 +564,34 @@
 
     function getVehicleColor(mode, isCustom) {
         if (isCustom) return { bg: '#dc2626', shadow: 'rgba(220,38,38,0.45)' }; // Merah: Buatan/Dummy
-        if (mode === 'SEA') return { bg: '#2563eb', shadow: 'rgba(37,99,235,0.45)' }; // Biru: Kapal
-        if (mode === 'AIR') return { bg: '#7c3aed', shadow: 'rgba(124,58,237,0.45)' }; // Ungu: Pesawat
+        if (mode === 'SEA') return { bg: '#0284c7', shadow: 'rgba(2,132,199,0.45)' }; // Biru Laut: Kapal
+        if (mode === 'AIR') return { bg: '#ea580c', shadow: 'rgba(234,88,12,0.45)' }; // Oranye Terang: Pesawat
         return { bg: '#059669', shadow: 'rgba(5,150,105,0.45)' }; // Hijau Emerald: Darat
     }
 
     function createCustomIcon(point) {
         const isCustom = Boolean(point.is_simulation);
-        const svgIcon = window.CargoTraceRouting.getModeSvg(point.mode, 17);
+        const svgIcon = window.CargoTraceRouting.getModeSvg(point.mode, 18);
         const { bg: bgHex, shadow: shadowColor } = getVehicleColor(point.mode, isCustom);
 
         const delayBadge = point.is_delayed
-            ? '<span style="position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:#f59e0b;color:#0f172a;font-size:9px;font-weight:900;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;">!</span>'
+            ? '<span style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:#f59e0b;color:#0f172a;font-size:9px;font-weight:900;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;z-index:2;">!</span>'
             : '';
 
+        let shapeStyle = 'border-radius:9999px;'; // SEA: Lingkaran
+        let innerTransform = '';
+        if (point.mode === 'AIR') {
+            shapeStyle = 'border-radius:8px;transform:rotate(45deg);'; // AIR: Belah ketupat (Diamond)
+            innerTransform = 'transform:rotate(-45deg);';
+        } else if (point.mode === 'LAND') {
+            shapeStyle = 'border-radius:9px;'; // LAND: Kotak membulat
+        }
+
         const iconHtml = `
-            <div style="width:36px;height:36px;border-radius:9999px;background:${bgHex};color:#ffffff;border:2.5px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px ${shadowColor};position:relative;">
-                ${svgIcon}
+            <div style="width:36px;height:36px;position:relative;display:flex;align-items:center;justify-content:center;">
+                <div style="width:34px;height:34px;${shapeStyle}background:${bgHex};color:#ffffff;border:2.5px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px ${shadowColor};">
+                    <span style="display:flex;align-items:center;justify-content:center;${innerTransform}">${svgIcon}</span>
+                </div>
                 ${delayBadge}
             </div>`;
 

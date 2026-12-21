@@ -209,8 +209,8 @@ class ShipmentController extends Controller
 
     private function authorizeStaff(): void
     {
-        if (!Auth::user()->isStaff()) {
-            abort(403, 'Action limited to Logistics Staff and Administrators.');
+        if (!Auth::user()->isAdmin()) {
+            abort(403, 'Action limited to Administrators only.');
         }
     }
 }

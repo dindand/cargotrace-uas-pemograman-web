@@ -296,12 +296,15 @@
                             <span>{{ Auth::user()->isCustomer() ? 'Daftar Kiriman Saya' : 'Shipments Lifecycle' }}</span>
                         </a>
 
-                        @if(Auth::user()->isStaff())
-                            <!-- Create Shipment (Staff & Admin only) -->
+                        @if(Auth::user()->isAdmin())
+                            <!-- Create Shipment (Admin only) -->
                             <a href="{{ route('shipments.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('shipments.create') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
                                 <i data-lucide="plus-circle" class="w-4 h-4 {{ request()->routeIs('shipments.create') ? 'text-emerald-600' : 'text-emerald-300' }}"></i>
                                 <span>Buat Shipment Baru</span>
                             </a>
+                        @endif
+
+                        @if(Auth::user()->isStaff())
 
                             <!-- Risk Intelligence -->
                             <a href="{{ route('intelligence.risk') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('intelligence.risk') ? 'bg-white text-emerald-900 shadow-md' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">

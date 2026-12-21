@@ -17,7 +17,7 @@
             </p>
         </div>
 
-        @if(Auth::user()->isStaff())
+        @if(Auth::user()->isAdmin())
             <a href="{{ route('shipments.create') }}"
                 class="px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs tracking-wide flex items-center gap-2 shadow-lg shadow-cyan-400/20 transition-all">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
