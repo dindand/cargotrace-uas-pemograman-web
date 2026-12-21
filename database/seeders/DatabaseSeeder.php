@@ -634,5 +634,7 @@ class DatabaseSeeder extends Seeder
         if ($nlCountry) {
             Watchlist::create(['user_id' => $customer->id, 'country_id' => $nlCountry->id, 'alert_priority' => 'HIGH', 'notes' => 'European distribution gateway']);
         }
+
+        $this->call(GlobalPortsSeeder::class);
     }
 }
