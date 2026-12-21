@@ -83,3 +83,7 @@ Untuk deploy di Render + TiDB Cloud:
 ================================================================================
 Repository GitHub : https://github.com/dindand/cargotrace-uas-pemograman-web
 ================================================================================
+
+Catatatan Tambahan:
+- Seeder otomatis mengisi 43 pelabuhan utama dunia (UN/LOCODE) melalui GlobalPortsSeeder.
+- Pembuatan dan perubahan data shipment dikhususkan untuk role Admin.
