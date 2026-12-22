@@ -3,9 +3,9 @@ set -e
 
 PORT="${PORT:-8080}"
 
-# Configure Apache to listen on dynamic PORT injected by Railway / Render
-sed -i "s/Listen 80/Listen ${PORT}/g" /etc/apache2/ports.conf
-sed -i "s/:80/:${PORT}/g" /etc/apache2/sites-available/000-default.conf
+# Configure Apache to listen on dynamic PORT injected by Railway / Render (idempotent across restarts)
+printf "Listen %s\n" "${PORT}" > /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
 
 # Build .env automatically so Railway works with zero manual env setup
 if [ ! -f .env ]; then
