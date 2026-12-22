@@ -551,6 +551,7 @@
         const updateRealTimePositions = () => {
             const nowMs = Date.now();
             movingVehicles.forEach(v => {
+                if (v.marker._isDragged) return;
                 if (!v.depMs || !v.etaMs || v.etaMs <= v.depMs) return;
                 const progress = Math.max(0.02, Math.min(0.98, (nowMs - v.depMs) / (v.etaMs - v.depMs)));
                 const pos = interpolateAlongPath(v.path, progress);
