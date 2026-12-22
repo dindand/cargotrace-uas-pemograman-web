@@ -661,40 +661,10 @@
                 }).addTo(routesLayer);
             });
 
-            // Draw Active Moving Vehicle Marker (Draggable directly on map!)
+            // Draw Active Moving Vehicle Marker
             const marker = L.marker([p.current_lat, p.current_lng], {
-                icon: createCustomIcon(p),
-                draggable: true
+                icon: createCustomIcon(p)
             }).addTo(markersLayer);
-
-            let customDragLine = null;
-            const updateDraggedRoute = (latLng) => {
-                marker._isDragged = true;
-                const pts = [[p.origin_lat, p.origin_lng], [latLng.lat, latLng.lng], [p.dest_lat, p.dest_lng]];
-                if (!customDragLine) {
-                    customDragLine = L.polyline(pts, {
-                        color: '#f59e0b',
-                        weight: 3.5,
-                        dashArray: dashPattern || '6, 6',
-                        opacity: 0.95
-                    }).addTo(routesLayer);
-                } else {
-                    customDragLine.setLatLngs(pts);
-                }
-            };
-
-            marker.on('drag', (e) => updateDraggedRoute(e.target.getLatLng()));
-            marker.on('dragend', (e) => {
-                const pos = e.target.getLatLng();
-                updateDraggedRoute(pos);
-                marker.bindPopup(
-                    `<div style="font-family:sans-serif;min-width:180px;">
-                        <div style="font-weight:800;color:#065f46;font-size:13px;">${p.tracking_number}</div>
-                        <div style="font-size:11px;color:#475569;margin-top:2px;">${p.origin_name} &rarr; ${p.dest_name}</div>
-                        <div style="font-size:11px;color:#b45309;font-weight:700;margin-top:4px;">Posisi Baru: ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}</div>
-                    </div>`
-                ).openPopup();
-            });
 
             // Move IN_TRANSIT vehicles strictly by real-time elapsed progress (departure -> ETA)
             if (p.status === 'IN_TRANSIT' && routeSegments.length > 0 && p.departure_iso && p.eta_iso) {
